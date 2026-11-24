@@ -69,7 +69,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <header className="border-border bg-card flex flex-wrap items-center gap-5 rounded-3xl border p-6 sm:p-8">
         <CompanyAvatar name={c.name} size="lg" />
         <div className="space-y-1">
-          <h1 className="text-3xl font-semibold tracking-tight">{c.name}</h1>
+          <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">{c.name}</h1>
           <p className="text-muted-foreground">
             {jobs.length} open role{jobs.length === 1 ? "" : "s"}
             {c.location ? ` · ${c.location}` : ""}

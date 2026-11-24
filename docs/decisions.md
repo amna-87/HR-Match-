@@ -543,3 +543,13 @@ are sent to `/admin`; `/?site=1` (linked from the account menu) shows the public
 D-040 update (2026-11-20): every signed-in, onboarded user who opens `/` goes to their own dashboard (candidate,
 recruiter or admin), and "Dashboard" is the first menu item for each role; "Vouch home page" in the account menu opens
 `/?site=1`.
+
+## D-041 Official brand colours and typography (2026-11-24)
+
+From the owner's brand system. Colours: Primary Purple #6D28D9 (buttons, links, logo accent), Secondary Purple #653EBA
+(hover, gradients), Lavender #E5DAF7 (soft highlights, `--primary-soft`), Cloud #F8F6FC (page background), Deep Slate
+#23343B (headings and body text, logo ink), Soft Blue #D8E9EC (secondary surfaces). Neutrals from the secondary grey
+scale (#F0F0F0 muted, #E0E1E5 borders, #65646F secondary text). The brand gradient is #6D28D9 → #653EBA → #4E43A7.
+All text pairs checked at WCAG AA. Type: Sora (headings, 700 for H1, 600 for H2/H3), Inter (product text, 15px mobile /
+16px desktop, buttons 600), Instrument Serif (editorial accents only). Fonts are self-hosted via @fontsource, so no
+request to Google at runtime. Dark theme keeps its own steps; chart colours keep the validated palette.

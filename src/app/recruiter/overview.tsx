@@ -79,11 +79,11 @@ export function RecruiterOverview({
   ];
   return (
     <div className="space-y-6">
-      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-violet-700 via-violet-700 to-fuchsia-700 p-6 text-white shadow-(--shadow-lift) sm:p-8">
-        <LogoMark className="pointer-events-none absolute -right-10 -bottom-16 -z-10 h-60 w-60 opacity-15 [--logo-accent:#f0abfc] [--logo-ink:#fff] sm:h-72 sm:w-72" />
-        <div className="pointer-events-none absolute -top-24 -left-20 -z-10 h-60 w-60 rounded-full bg-fuchsia-400/30 blur-3xl" />
+      <section className="bg-brand-gradient relative isolate overflow-hidden rounded-3xl p-6 text-white shadow-(--shadow-lift) sm:p-8">
+        <LogoMark className="pointer-events-none absolute -right-10 -bottom-16 -z-10 h-60 w-60 opacity-15 [--logo-accent:#d8e9ec] [--logo-ink:#fff] sm:h-72 sm:w-72" />
+        <div className="pointer-events-none absolute -top-24 -left-20 -z-10 h-60 w-60 rounded-full bg-[#969ae3]/40 blur-3xl" />
         <p className="text-sm font-medium text-violet-100">Recruiting workspace</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
+        <h1 className="mt-1 text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">{name}</h1>
         <p className="mt-1 max-w-xl text-violet-100">
           {u.open_jobs} open {u.open_jobs === 1 ? "job" : "jobs"} and {u.pool_size}{" "}
           {u.pool_size === 1 ? "person" : "people"} in your talent pool.

@@ -29,7 +29,7 @@ export async function PoolMatches({ supabase, jobId }: { supabase: SupabaseClien
   return (
     <div className="space-y-8">
       <section aria-labelledby="pool-h" className="space-y-3">
-        <h2 id="pool-h" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+        <h2 id="pool-h" className="flex items-center gap-2 text-xl font-semibold tracking-tight lg:text-2xl">
           <Users className="h-5 w-5" aria-hidden /> Top matches from your pool
         </h2>
         {own.length ? (
@@ -50,7 +50,7 @@ export async function PoolMatches({ supabase, jobId }: { supabase: SupabaseClien
 
       {network.length > 0 && (
         <section id="network" aria-labelledby="net-h" className="space-y-3">
-          <h2 id="net-h" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+          <h2 id="net-h" className="flex items-center gap-2 text-xl font-semibold tracking-tight lg:text-2xl">
             <Network className="h-5 w-5" aria-hidden /> From the Vouch network
           </h2>
           <p className="text-muted-foreground text-sm">

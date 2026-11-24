@@ -220,15 +220,15 @@ export default async function AdminHome() {
   return (
     <div className="space-y-6">
       {/* Hero */}
-      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-violet-700 via-violet-700 to-fuchsia-700 p-6 text-white shadow-(--shadow-lift) sm:p-8">
-        <LogoMark className="pointer-events-none absolute -right-10 -bottom-16 -z-10 h-64 w-64 opacity-15 [--logo-accent:#f0abfc] [--logo-ink:#fff] sm:h-80 sm:w-80" />
-        <div className="pointer-events-none absolute -top-24 -left-24 -z-10 h-64 w-64 rounded-full bg-fuchsia-400/30 blur-3xl" />
+      <section className="bg-brand-gradient relative isolate overflow-hidden rounded-3xl p-6 text-white shadow-(--shadow-lift) sm:p-8">
+        <LogoMark className="pointer-events-none absolute -right-10 -bottom-16 -z-10 h-64 w-64 opacity-15 [--logo-accent:#d8e9ec] [--logo-ink:#fff] sm:h-80 sm:w-80" />
+        <div className="pointer-events-none absolute -top-24 -left-24 -z-10 h-64 w-64 rounded-full bg-[#969ae3]/40 blur-3xl" />
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="flex items-center gap-1.5 text-sm font-medium text-violet-100">
               <CalendarDays className="h-4 w-4" aria-hidden /> {today}
             </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="mt-2 text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">
               Welcome back{user.name ? `, ${user.name.split(" ")[0]}` : ""} 👋
             </h1>
             <p className="mt-1 max-w-xl text-violet-100">Here&apos;s what is happening on Vouch.</p>

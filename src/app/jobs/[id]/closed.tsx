@@ -36,7 +36,7 @@ export async function SimilarJobs({
   if (!data?.length) return null;
   return (
     <section aria-labelledby="similar-h" className="space-y-4">
-      <h2 id="similar-h" className="text-xl font-semibold tracking-tight">
+      <h2 id="similar-h" className="text-xl font-semibold tracking-tight lg:text-2xl">
         {heading}
       </h2>
       <JobList jobs={data as unknown as PublicJob[]} />
@@ -58,7 +58,7 @@ export async function ClosedJob({ n }: { n: number }) {
     <div className="space-y-8">
       <div className="border-border bg-card space-y-3 rounded-3xl border p-8 text-center">
         <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">This job is closed</p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{job.title}</h1>
+        <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">{job.title}</h1>
         <p className="text-muted-foreground">
           {[job.company ?? "Hiring directly", job.location].filter(Boolean).join(" · ")} is no longer taking
           applications.

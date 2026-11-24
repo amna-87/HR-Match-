@@ -57,7 +57,7 @@ export default async function RecruiterHome({ searchParams }: { searchParams: Pr
         <Flash searchParams={sp} />
         {invitesCard}
         <div className="mx-auto max-w-3xl space-y-2 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Set up your workspace</h1>
+          <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">Set up your workspace</h1>
           <p className="text-muted-foreground">
             Your workspace holds your jobs and your private talent pool. Nobody outside it can see your resumes.
           </p>
@@ -133,7 +133,7 @@ export default async function RecruiterHome({ searchParams }: { searchParams: Pr
         processing={processing ?? 0}
       />
       <div id="jobs" className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <h2 className="text-xl font-semibold tracking-tight">Your jobs ({jobs?.length ?? 0})</h2>
+        <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">Your jobs ({jobs?.length ?? 0})</h2>
         <div className="flex flex-wrap gap-2">
           <Link href="/recruiter/jobs/add" className={buttonClasses("outline")}>
             Add a job from another source

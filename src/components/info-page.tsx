@@ -19,7 +19,7 @@ export function InfoPage({
     <article className="mx-auto max-w-3xl space-y-10">
       <header className="space-y-3">
         <p className="text-primary text-sm font-semibold">{eyebrow}</p>
-        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h1>
+        <h1 className="text-[1.875rem] font-bold tracking-tight text-balance lg:text-[2.5rem]">{title}</h1>
         <p className="text-muted-foreground text-lg">{intro}</p>
         {cta && (
           <div className="flex flex-wrap gap-2 pt-2">
@@ -33,7 +33,7 @@ export function InfoPage({
       </header>
       {sections.map((s) => (
         <section key={s.heading} id={s.id} className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight">{s.heading}</h2>
+          <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">{s.heading}</h2>
           <div className="text-muted-foreground space-y-3 leading-relaxed">{s.body}</div>
         </section>
       ))}

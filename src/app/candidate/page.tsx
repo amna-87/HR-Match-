@@ -119,12 +119,12 @@ export default async function CandidateDashboard({ searchParams }: { searchParam
   return (
     <div className="space-y-8">
       <Flash searchParams={await searchParams} />
-      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-violet-700 via-violet-700 to-fuchsia-700 p-6 text-white shadow-(--shadow-lift) sm:p-8">
-        <LogoMark className="pointer-events-none absolute -right-10 -bottom-16 -z-10 h-60 w-60 opacity-15 [--logo-accent:#f0abfc] [--logo-ink:#fff] sm:h-72 sm:w-72" />
-        <div className="pointer-events-none absolute -top-24 -left-20 -z-10 h-60 w-60 rounded-full bg-fuchsia-400/30 blur-3xl" />
+      <section className="bg-brand-gradient relative isolate overflow-hidden rounded-3xl p-6 text-white shadow-(--shadow-lift) sm:p-8">
+        <LogoMark className="pointer-events-none absolute -right-10 -bottom-16 -z-10 h-60 w-60 opacity-15 [--logo-accent:#d8e9ec] [--logo-ink:#fff] sm:h-72 sm:w-72" />
+        <div className="pointer-events-none absolute -top-24 -left-20 -z-10 h-60 w-60 rounded-full bg-[#969ae3]/40 blur-3xl" />
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">
               Hi{candidate.full_name ? `, ${candidate.full_name.split(" ")[0]}` : ""} 👋
             </h1>
             <p className="max-w-lg text-violet-100">
@@ -275,7 +275,7 @@ export default async function CandidateDashboard({ searchParams }: { searchParam
       )}
 
       <section aria-labelledby="matches-h" className="space-y-3">
-        <h2 id="matches-h" className="text-xl font-semibold tracking-tight">
+        <h2 id="matches-h" className="text-xl font-semibold tracking-tight lg:text-2xl">
           Matches waiting for you
         </h2>
         {!matches?.length && (
@@ -361,7 +361,7 @@ export default async function CandidateDashboard({ searchParams }: { searchParam
       </section>
 
       <section id="visibility" aria-labelledby="vis-h" className="space-y-3">
-        <h2 id="vis-h" className="text-xl font-semibold tracking-tight">
+        <h2 id="vis-h" className="text-xl font-semibold tracking-tight lg:text-2xl">
           Recruiter recommendations
         </h2>
         {!offers?.length && (
@@ -417,7 +417,7 @@ export default async function CandidateDashboard({ searchParams }: { searchParam
       </section>
 
       <section aria-labelledby="apps-h" className="space-y-3">
-        <h2 id="apps-h" className="text-xl font-semibold tracking-tight">
+        <h2 id="apps-h" className="text-xl font-semibold tracking-tight lg:text-2xl">
           Your applications
         </h2>
         {!applications?.length && (
@@ -459,7 +459,7 @@ export default async function CandidateDashboard({ searchParams }: { searchParam
 
       {savedJobs.length > 0 && (
         <section aria-labelledby="saved-h" className="space-y-3">
-          <h2 id="saved-h" className="text-xl font-semibold tracking-tight">
+          <h2 id="saved-h" className="text-xl font-semibold tracking-tight lg:text-2xl">
             Saved jobs
           </h2>
           <JobList jobs={savedJobs} />
@@ -468,7 +468,7 @@ export default async function CandidateDashboard({ searchParams }: { searchParam
 
       <section aria-labelledby="notes-h" className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 id="notes-h" className="text-xl font-semibold tracking-tight">
+          <h2 id="notes-h" className="text-xl font-semibold tracking-tight lg:text-2xl">
             Notifications
           </h2>
           {unread > 0 && (

@@ -77,7 +77,7 @@ export default async function RecruiterJobPage({
     <div className="space-y-8">
       <Flash searchParams={sp} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">
           {job.title} <Badge tone={job.status === "published" ? "success" : "muted"}>{job.status}</Badge>
         </h1>
         <div className="flex flex-wrap gap-2">
@@ -99,7 +99,7 @@ export default async function RecruiterJobPage({
       <PoolMatches supabase={supabase} jobId={id} />
 
       <section aria-labelledby="pipeline-h" className="space-y-3">
-        <h2 id="pipeline-h" className="text-xl font-semibold tracking-tight">
+        <h2 id="pipeline-h" className="text-xl font-semibold tracking-tight lg:text-2xl">
           Applicants ({applicants.length})
         </h2>
         <p className="text-muted-foreground text-sm">
@@ -204,7 +204,7 @@ export default async function RecruiterJobPage({
 
       {vetted.length > 0 && (
         <section aria-labelledby="vetted-h" className="space-y-3">
-          <h2 id="vetted-h" className="text-xl font-semibold tracking-tight">
+          <h2 id="vetted-h" className="text-xl font-semibold tracking-tight lg:text-2xl">
             Interview-vetted candidates in this area
           </h2>
           <p className="text-muted-foreground text-sm">
@@ -239,7 +239,7 @@ export default async function RecruiterJobPage({
       )}
 
       <section aria-labelledby="edit-h" className="space-y-3">
-        <h2 id="edit-h" className="text-xl font-semibold tracking-tight">
+        <h2 id="edit-h" className="text-xl font-semibold tracking-tight lg:text-2xl">
           Edit job
         </h2>
         <JobEditor

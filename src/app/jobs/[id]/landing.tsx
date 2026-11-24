@@ -54,7 +54,7 @@ export async function LandingPage({ first, second }: { first: string; second?: s
         <Link href="/jobs" className="text-muted-foreground text-sm underline">
           All jobs
         </Link>
-        <h1 className="text-3xl font-semibold tracking-tight">{r.heading}</h1>
+        <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">{r.heading}</h1>
         <p className="text-muted-foreground">
           {r.list.length} open role{r.list.length === 1 ? "" : "s"}, updated daily. No account needed to browse.
         </p>

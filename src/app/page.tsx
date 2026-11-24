@@ -153,11 +153,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               </span>
               {count ?? 0} open roles right now
             </span>
-            <h1 className="text-[2.2rem] leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.6rem]">
-              The right job for you.{" "}
-              <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-violet-500 bg-clip-text text-transparent dark:from-violet-300 dark:via-fuchsia-300 dark:to-violet-300">
-                The right people for your team.
-              </span>
+            <h1 className="text-[2.25rem] leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
+              The right job for you. <span className="text-brand-gradient">The right people for your team.</span>
             </h1>
             <p className="text-muted-foreground mx-auto max-w-xl text-lg text-pretty lg:mx-0">
               Vouch matches job seekers and recruiters by skills and experience, and nothing is shared until the person
@@ -229,13 +226,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               "group relative flex flex-col gap-5 overflow-hidden rounded-3xl border p-6 sm:p-8",
               idx === 0
                 ? "border-border bg-card shadow-(--shadow-card)"
-                : "border-transparent bg-gradient-to-br from-violet-700 via-violet-700 to-fuchsia-700 text-white shadow-(--shadow-lift)",
+                : "bg-brand-gradient border-transparent text-white shadow-(--shadow-lift)",
             )}
           >
             <LogoMark
               className={cn(
                 "pointer-events-none absolute -right-10 -bottom-12 h-48 w-48 transition-transform duration-500 group-hover:-translate-y-2",
-                idx === 0 ? "opacity-[0.06]" : "opacity-15 [--logo-accent:#f0abfc] [--logo-ink:#fff]",
+                idx === 0 ? "opacity-[0.06]" : "opacity-15 [--logo-accent:#d8e9ec] [--logo-ink:#fff]",
               )}
             />
             <div className="flex items-center gap-3">
@@ -256,7 +253,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 {tag}
               </span>
             </div>
-            <h2 id={`${id}-h`} className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h2 id={`${id}-h`} className="text-[1.625rem] font-semibold tracking-tight lg:text-[2rem]">
               {title}
             </h2>
             <ul className="space-y-3">
@@ -301,7 +298,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="text-primary text-sm font-semibold">Fresh today</p>
-            <h2 id="latest-h" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h2 id="latest-h" className="text-[1.625rem] font-semibold tracking-tight lg:text-[2rem]">
               Latest jobs
             </h2>
           </div>
@@ -316,7 +313,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <section aria-labelledby="how-h" className="space-y-10">
         <div className="mx-auto max-w-2xl space-y-2 text-center">
           <p className="text-primary text-sm font-semibold">How it works</p>
-          <h2 id="how-h" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h2 id="how-h" className="text-[1.625rem] font-semibold tracking-tight lg:text-[2rem]">
             Simple for both sides. Everyone stays in control.
           </h2>
         </div>
@@ -331,8 +328,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <div className="bg-foreground text-background relative overflow-hidden rounded-3xl p-7 md:row-span-2 md:p-8">
           <LogoMark className="pointer-events-none absolute -right-8 -bottom-10 h-52 w-52 opacity-20 [--logo-ink:var(--background)]" />
           <ShieldCheck className="h-8 w-8 text-violet-300 dark:text-violet-700" aria-hidden />
-          <h2 id="promise-h" className="mt-6 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Built on trust.
+          <h2 id="promise-h" className="font-accent mt-6 text-[2.4rem] leading-tight">
+            Built on <em>trust.</em>
           </h2>
           <p className="mt-3 max-w-sm opacity-80">
             Your data is yours. We only share what you approve, and you can export or delete everything at any time.
@@ -361,12 +358,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         ))}
       </section>
 
+      {/* ---------- Editorial line ---------- */}
+      <section aria-label="Our belief" className="mx-auto max-w-3xl text-center">
+        <p className="font-accent text-[2.4rem] leading-[1.1] text-balance sm:text-[3.4rem]">
+          Hiring should feel more <em className="text-primary">human.</em>
+        </p>
+        <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-lg">
+          A more thoughtful way to connect people with opportunities.
+        </p>
+      </section>
+
       {/* ---------- CTA ---------- */}
-      <section className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-violet-700 via-violet-700 to-fuchsia-700 px-6 py-12 text-center text-white sm:px-12 sm:py-16">
-        <LogoMark className="pointer-events-none absolute -top-10 -left-10 -z-10 h-56 w-56 opacity-15 [--logo-accent:#f0abfc] [--logo-ink:#fff]" />
-        <LogoMark className="pointer-events-none absolute -right-14 -bottom-20 -z-10 h-72 w-72 -scale-x-100 opacity-10 [--logo-accent:#f0abfc] [--logo-ink:#fff]" />
-        <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          Ready when you are.
+      <section className="bg-brand-gradient relative isolate overflow-hidden rounded-[2rem] px-6 py-12 text-center text-white sm:px-12 sm:py-16">
+        <LogoMark className="pointer-events-none absolute -top-10 -left-10 -z-10 h-56 w-56 opacity-15 [--logo-accent:#d8e9ec] [--logo-ink:#fff]" />
+        <LogoMark className="pointer-events-none absolute -right-14 -bottom-20 -z-10 h-72 w-72 -scale-x-100 opacity-10 [--logo-accent:#d8e9ec] [--logo-ink:#fff]" />
+        <h2 className="font-accent mx-auto max-w-2xl text-[2.6rem] leading-[1.05] text-balance sm:text-[3.6rem]">
+          Every opportunity has a <em>beginning.</em>
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-violet-100">
           Create your free profile in minutes, or post a job and upload the resumes you already have.
@@ -394,7 +401,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 function MatchPreview() {
   return (
     <div aria-hidden className="relative mx-auto h-[360px] w-full max-w-md select-none sm:h-[400px]">
-      <div className="from-primary/25 absolute inset-6 -z-10 rounded-full bg-gradient-to-br to-fuchsia-400/20 blur-3xl" />
+      <div className="from-primary/25 absolute inset-6 -z-10 rounded-full bg-gradient-to-br to-[#d8e9ec]/60 blur-3xl" />
       {/* recruiter card (back) */}
       <div className="animate-float-slow border-border bg-card absolute top-0 right-0 w-[90%] rounded-2xl border p-4 shadow-(--shadow-lift) sm:w-[78%]">
         <div className="flex items-center justify-between">

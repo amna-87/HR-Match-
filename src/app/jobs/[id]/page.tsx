@@ -217,7 +217,7 @@ export default async function JobPage({
             <Badge>{workModeLabel(job.work_mode)}</Badge>
             <Badge>{employmentLabel(job.employment_type)}</Badge>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{job.title}</h1>
+          <h1 className="text-[1.875rem] font-bold tracking-tight text-balance lg:text-[2.5rem]">{job.title}</h1>
           <p className="text-muted-foreground">
             {companyName ? (
               <Link

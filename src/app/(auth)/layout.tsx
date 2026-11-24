@@ -11,7 +11,7 @@ const points = [
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="border-border bg-card grid overflow-hidden rounded-3xl border shadow-(--shadow-card) lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between gap-10 bg-gradient-to-br from-violet-700 via-violet-700 to-fuchsia-700 p-10 text-white lg:flex">
+      <div className="bg-brand-gradient relative hidden flex-col justify-between gap-10 p-10 text-white lg:flex">
         <div className="flex items-center gap-2 text-lg font-semibold">
           <LogoMark className="bg-white/15 bg-none shadow-none" />
           {process.env.APP_NAME ?? "Vouch"}
