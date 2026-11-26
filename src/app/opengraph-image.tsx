@@ -16,15 +16,15 @@ export default function Image() {
         justifyContent: "center",
         gap: 24,
         padding: 80,
-        background: "linear-gradient(135deg, #14111f 0%, #2e1065 55%, #6d28d9 100%)",
+        background: "linear-gradient(135deg, #15101f 0%, #2e1065 55%, #6d28d9 100%)",
         color: "white",
         fontFamily: "sans-serif",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 44, fontWeight: 700 }}>
         <svg width="64" height="64" viewBox="0 0 64 64">
-          <path d={LOGO_OUTER} fill="#f2f1f8" />
-          <path d={LOGO_INNER} fill="#c4b5fd" />
+          <path d={LOGO_OUTER} fill="#ffffff" />
+          <path d={LOGO_INNER} fill="#7c4dff" />
         </svg>
         Vouch
       </div>
