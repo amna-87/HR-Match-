@@ -42,6 +42,30 @@ const clean = (s: string) =>
     .trim()
     .slice(0, 100);
 
+// Words to search for: skip filler words so "jobs in Lahore" means "Lahore".
+const STOP = new Set([
+  "a",
+  "an",
+  "and",
+  "at",
+  "for",
+  "in",
+  "of",
+  "on",
+  "or",
+  "the",
+  "to",
+  "job",
+  "jobs",
+  "role",
+  "roles",
+]);
+const words = (s: string) => {
+  const all = s.split(" ").filter((w) => w.length > 1 || /\d/.test(w));
+  const kept = all.filter((w) => !STOP.has(w.toLowerCase()));
+  return (kept.length ? kept : all).slice(0, 6);
+};
+
 // Public: anyone can search ALL listed jobs, no account and no page limit (7c).
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams;
@@ -62,11 +86,29 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       .eq("visibility", "public")
       .order("published_at", { ascending: false })
       .range(page * PAGE, page * PAGE + PAGE - 1);
-    if (q)
-      query = query.or(
-        `title.ilike.%${q}%,description_summary.ilike.%${q}%,location.ilike.%${q}%,source_company_name.ilike.%${q}%`,
-      );
-    if (loc) query = query.ilike("location", `%${loc}%`);
+    // Every word must appear somewhere (title, summary, location or company), in any order.
+    const qWords = words(q);
+    if (qWords.length) {
+      // employer jobs keep their company name in `companies`, so find matching company ids first
+      const { data: cos } = await supabase
+        .from("companies")
+        .select("id, name")
+        .or(qWords.map((w) => `name.ilike.%${w}%`).join(","))
+        .limit(200);
+      for (const w of qWords) {
+        const ids = (cos ?? []).filter((c) => c.name?.toLowerCase().includes(w.toLowerCase())).map((c) => c.id);
+        query = query.or(
+          [
+            `title.ilike.%${w}%`,
+            `description_summary.ilike.%${w}%`,
+            `location.ilike.%${w}%`,
+            `source_company_name.ilike.%${w}%`,
+            ...(ids.length ? [`company_id.in.(${ids.join(",")})`] : []),
+          ].join(","),
+        );
+      }
+    }
+    for (const w of words(loc)) query = query.ilike("location", `%${w}%`);
     if (mode) query = query.eq("work_mode", mode);
     if (type) query = query.eq("employment_type", type);
     if (days) query = query.gte("published_at", new Date(Date.now() - Number(days) * 86400_000).toISOString());

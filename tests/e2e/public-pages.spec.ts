@@ -34,6 +34,13 @@ test("job pages: readable URL, structured data, sharing, no private contacts", a
 test("search: filters, location, pages; closed job page; static pages", async ({ page }) => {
   await page.goto("/jobs?type=full_time&posted=30&location=london");
   await expect(page.getByText(/roles? in london/i)).toBeVisible();
+  // every word matches on its own, in any order, and employer company names count
+  for (const q of ["accountant frankfurt", "frankfurt accountant", "jobs in frankfurt", "globex"]) {
+    await page.goto(`/jobs?q=${encodeURIComponent(q)}`);
+    await expect(page.getByRole("link", { name: "Financial Accountant" })).toBeVisible();
+  }
+  await page.goto(`/jobs?location=${encodeURIComponent("Frankfurt, Germany")}`);
+  await expect(page.getByRole("link", { name: "Financial Accountant" })).toBeVisible();
   await page.goto("/jobs?q=zzzz-no-such-job");
   await expect(page.getByText("No roles match your search.")).toBeVisible();
   for (const [path, h] of [
