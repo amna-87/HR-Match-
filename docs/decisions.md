@@ -553,3 +553,6 @@ scale (#F0F0F0 muted, #E0E1E5 borders, #65646F secondary text). The brand gradie
 All text pairs checked at WCAG AA. Type: Sora (headings, 700 for H1, 600 for H2/H3), Inter (product text, 15px mobile /
 16px desktop, buttons 600), Instrument Serif (editorial accents only). Fonts are self-hosted via @fontsource, so no
 request to Google at runtime. Dark theme keeps its own steps; chart colours keep the validated palette.
+
+D-041 update (2026-11-26): added Vouch Ink #15101F (the palette's "Dark" swatch) for the logo's dark arch, dark
+sections (`.theme-ink`: the site footer and the "Built on trust" card) and as the dark theme's page background.

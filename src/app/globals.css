@@ -12,6 +12,7 @@
   --brand-cloud: #f8f6fc; /* Cloud Background */
   --brand-slate: #23343b; /* Deep Slate */
   --brand-soft-blue: #d8e9ec; /* Soft Blue */
+  --brand-ink: #15101f; /* Dark (Vouch Ink) */
   --brand-indigo-400: #969ae3;
   --brand-indigo-600: #6c62c9;
   --brand-indigo-800: #4e43a7;
@@ -33,7 +34,7 @@
   --destructive: #c62828;
   --border: #e0e1e5;
   --ring: #6c62c9;
-  --logo-ink: #23343b;
+  --logo-ink: #15101f;
   --logo-accent: #6d28d9;
   --shadow-color: 196 26% 18%;
   /* chart series (validated reference palette, fixed order) */
@@ -47,11 +48,11 @@
 /* Dark theme: chosen explicitly, or the system setting before the theme script runs (no JS). */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #0f0d17;
+  --background: #15101f;
   --foreground: #ece9f4;
-  --card: #17141f;
+  --card: #1d1729;
   --card-foreground: #ece9f4;
-  --muted: #211d2b;
+  --muted: #272035;
   --muted-foreground: #a7a1b6;
   --primary: #a78bfa;
   --primary-hover: #c4b5fd;
@@ -62,7 +63,7 @@
   --secondary-foreground: #ece9f4;
   --accent: #8ccad3;
   --destructive: #ef5350;
-  --border: #2c2739;
+  --border: #322a44;
   --ring: #a78bfa;
   --logo-ink: #f2f1f8;
   --logo-accent: #8b5cf6;
@@ -76,11 +77,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --background: #0f0d17;
+    --background: #15101f;
     --foreground: #ece9f4;
-    --card: #17141f;
+    --card: #1d1729;
     --card-foreground: #ece9f4;
-    --muted: #211d2b;
+    --muted: #272035;
     --muted-foreground: #a7a1b6;
     --primary: #a78bfa;
     --primary-hover: #c4b5fd;
@@ -91,7 +92,7 @@
     --secondary-foreground: #ece9f4;
     --accent: #8ccad3;
     --destructive: #ef5350;
-    --border: #2c2739;
+    --border: #322a44;
     --ring: #a78bfa;
     --logo-ink: #f2f1f8;
     --logo-accent: #8b5cf6;
@@ -192,6 +193,21 @@ h1 {
   background-image:
     radial-gradient(1100px 520px at 0% -8%, rgb(124 77 255 / 0.14), transparent 70%),
     radial-gradient(900px 480px at 100% -6%, rgb(45 212 191 / 0.06), transparent 70%);
+}
+
+/* Vouch Ink (#15101F) surfaces: dark sections that keep working in both themes */
+.theme-ink {
+  --foreground: #f4f2fa;
+  --card-foreground: #f4f2fa;
+  --muted-foreground: #b6b0c6;
+  --border: rgb(255 255 255 / 0.1);
+  --logo-ink: #ffffff;
+  --logo-accent: #a78bfa;
+  background-color: #15101f;
+  color: var(--foreground);
+}
+:root[data-theme="dark"] .theme-ink {
+  background-color: #0e0a16;
 }
 
 /* Glossy primary buttons in the light theme */

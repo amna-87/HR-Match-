@@ -325,18 +325,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
       {/* ---------- Trust bento ---------- */}
       <section aria-labelledby="promise-h" className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="bg-foreground text-background relative overflow-hidden rounded-3xl p-7 md:row-span-2 md:p-8">
-          <LogoMark className="pointer-events-none absolute -right-8 -bottom-10 h-52 w-52 opacity-20 [--logo-ink:var(--background)]" />
-          <ShieldCheck className="h-8 w-8 text-violet-300 dark:text-violet-700" aria-hidden />
+        <div className="theme-ink relative overflow-hidden rounded-3xl p-7 md:row-span-2 md:p-8">
+          <LogoMark className="pointer-events-none absolute -right-8 -bottom-10 h-52 w-52 opacity-20" />
+          <ShieldCheck className="h-8 w-8 text-violet-300" aria-hidden />
           <h2 id="promise-h" className="font-accent mt-6 text-[2.4rem] leading-tight">
             Built on <em>trust.</em>
           </h2>
-          <p className="mt-3 max-w-sm opacity-80">
+          <p className="text-muted-foreground mt-3 max-w-sm">
             Your data is yours. We only share what you approve, and you can export or delete everything at any time.
           </p>
           <Link
             href="/how-matching-works"
-            className="mt-6 inline-flex items-center gap-1.5 font-medium text-violet-300 hover:underline dark:text-violet-700"
+            className="mt-6 inline-flex items-center gap-1.5 font-medium text-violet-300 hover:underline"
           >
             How matching works <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
