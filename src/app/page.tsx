@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
-import { LogoMark } from "@/components/logo";
+import { LogoBackdrop, LogoMark } from "@/components/logo";
 import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth/session";
 import { homeFor } from "@/lib/auth/routes";
@@ -143,7 +143,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     <div className="space-y-20 sm:space-y-28">
       {/* ---------- Hero ---------- */}
       <section className="hero-glow border-border bg-card relative isolate overflow-hidden rounded-[2rem] border px-5 py-10 shadow-(--shadow-card) sm:px-10 sm:py-14 lg:px-14">
-        <div className="bg-arches pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(70%_70%_at_70%_40%,black,transparent)]" />
+        <LogoBackdrop className="absolute top-[4%] right-[-4%] -z-10 hidden h-[150%] [mask-image:radial-gradient(closest-side,black_45%,transparent_95%)] lg:block" />
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
           <div className="space-y-6 text-center lg:text-left">
             <span className="bg-primary-soft text-primary-soft-foreground inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium">

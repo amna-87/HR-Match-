@@ -24,3 +24,42 @@ export function Logo({ name }: { name: string }) {
     </Link>
   );
 }
+
+/**
+ * Decorative backdrop for heroes: the Vouch mark drawn as thin outlines at a few
+ * sizes, nested like ripples, fading out at the edges. Purely visual.
+ */
+export function LogoBackdrop({ className }: { className?: string }) {
+  const rings = [
+    { s: 1, o: 0.45 },
+    { s: 1.45, o: 0.3 },
+    { s: 1.95, o: 0.18 },
+  ];
+  return (
+    <svg
+      viewBox="-40 -40 144 120"
+      aria-hidden
+      preserveAspectRatio="xMidYMid meet"
+      className={cn("pointer-events-none", className)}
+    >
+      {rings.map(({ s, o }) => (
+        <g key={s} transform={`translate(32 60) scale(${s}) translate(-32 -60)`} opacity={o}>
+          <path
+            d={LOGO_OUTER}
+            fill="none"
+            stroke="var(--primary)"
+            strokeWidth="0.6"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d={LOGO_INNER}
+            fill="none"
+            stroke="var(--primary)"
+            strokeWidth="0.6"
+            vectorEffect="non-scaling-stroke"
+          />
+        </g>
+      ))}
+    </svg>
+  );
+}
