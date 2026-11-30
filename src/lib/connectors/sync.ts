@@ -7,6 +7,18 @@ import { basicParseJob } from "@/lib/parsing/basic-job";
 import { FEED_CONNECTORS } from "./index";
 import type { FeedConnector, FetchLike, NormalizedJob } from "./types";
 
+/** Same rule as the SQL in syncFeed: lower-case, no scheme, www, query string, fragment or trailing slash. */
+export function normalizeJobUrl(u: string | null | undefined): string {
+  if (!u) return "";
+  return u
+    .trim()
+    .toLowerCase()
+    .split("#")[0]
+    .split("?")[0]
+    .replace(/\/+$/, "")
+    .replace(/^https?:\/\/(www\.)?/, "");
+}
+
 export interface FeedRow {
   id: string;
   workspace_id: string;
@@ -90,7 +102,22 @@ export async function syncFeed(deps: SyncDeps, feed: FeedRow): Promise<SyncResul
         continue;
       }
       const company = (isSearch ? j.company : feed.company_name) ?? null;
-      // Skip jobs already listed (public board or this workspace), unless they came from this feed.
+      // Skip jobs already listed (public board or this workspace), unless they came from this feed:
+      // first the same apply/posting link (tracking codes ignored), then a similar title + company + location.
+      const sameLink = await deps.db.query(
+        `select 1 from public.jobs x
+         where x.status in ('draft', 'published', 'paused')
+           and ((x.visibility = 'public' and x.status = 'published') or x.owner_workspace_id = $1)
+           and x.feed_id is distinct from $2
+           and (nullif(regexp_replace(regexp_replace(split_part(split_part(lower(trim(coalesce(x.apply_target, ''))), '#', 1), '?', 1), '/+$', ''), '^https?://(www\\.)?', ''), '') = any($3::text[])
+             or nullif(regexp_replace(regexp_replace(split_part(split_part(lower(trim(coalesce(x.source_url, ''))), '#', 1), '?', 1), '/+$', ''), '^https?://(www\\.)?', ''), '') = any($3::text[]))
+         limit 1`,
+        [feed.workspace_id, feed.id, [normalizeJobUrl(j.applyUrl), normalizeJobUrl(j.postingUrl)].filter(Boolean)],
+      );
+      if (sameLink.rows.length) {
+        res.duplicates++;
+        continue;
+      }
       const dup = await deps.db.query<{ job_id: string }>(
         `select s.job_id from public.find_similar_jobs($1, $2, $3, '', $4) s
          join public.jobs x on x.id = s.job_id where x.feed_id is distinct from $5 limit 1`,

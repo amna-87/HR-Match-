@@ -114,6 +114,21 @@ describe("company career feeds", () => {
     ).toBe("published");
   });
 
+  it("skips a job already listed with the same apply link, even under a different title", async () => {
+    await db.service(
+      `insert into jobs(source_type, origin, title, source_company_name, apply_method, apply_target, status)
+       values ('sourced', 'manual', 'Senior Growth Lead (EMEA)', 'Someone else', 'link',
+               'https://boards.greenhouse.io/northwind/jobs/7?utm_source=jobsite', 'published')`,
+    );
+    served = ghJobs([1, 2, 7]);
+    const r = await syncFeed(deps(), feed);
+    expect(r).toMatchObject({ added: 0, duplicates: 1 });
+    expect(
+      (await db.root("select count(*)::int n from jobs where feed_id = $1 and external_id = '7'", [feed.id])).rows[0].n,
+    ).toBe(0);
+    served = ghJobs([1, 2]);
+  });
+
   it("a failing board records the error without touching jobs", async () => {
     const bad: FetchLike = async () => ({ ok: false, status: 404, json: async () => ({}) });
     const r = await syncFeed({ ...deps(), fetch: bad }, feed);

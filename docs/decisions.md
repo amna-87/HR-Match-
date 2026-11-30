@@ -564,3 +564,11 @@ The site's main address is https://vouch-jobs.com (Hostinger DNS: two A records 
 hr-match-gamma.vercel.app addresses stay attached and the app redirects visitors from them (308) to vouch-jobs.com,
 except `/api/*`, so scheduled jobs and webhooks that still call an old address keep working. Supabase Auth must list
 https://vouch-jobs.com as Site URL and https://vouch-jobs.com/** as a redirect URL.
+
+## D-043 Duplicate check by link for daily feeds (2026-11-30)
+
+Before adding a job from a feed, `syncFeed` now also skips it when an active job (public, or in the same workspace)
+from another source has the same apply or posting link, compared without scheme, `www.`, query string, fragment or
+trailing slash. This catches the same role arriving via two job sites with differently worded titles. The existing
+title + company + location similarity check still runs after it. Job portals such as JobLeads, Indeed or LinkedIn
+are not scraped (rule 8); portals join only through official feeds/APIs.
