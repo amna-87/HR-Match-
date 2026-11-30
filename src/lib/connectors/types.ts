@@ -54,7 +54,7 @@ export interface FeedConnector {
   fetchJobs(board: string, fetchImpl: FetchLike): Promise<NormalizedJob[]>;
 }
 
-export const BOT_USER_AGENT = `VouchJobsBot/1.0 (+${(process.env.NEXT_PUBLIC_APP_URL ?? "https://vouch-jobs.vercel.app").replace(/\/$/, "")}/for-recruiters#feeds)`;
+export const BOT_USER_AGENT = `VouchJobsBot/1.0 (+${(process.env.NEXT_PUBLIC_APP_URL ?? "https://vouch-jobs.com").replace(/\/$/, "")}/for-recruiters#feeds)`;
 
 export function htmlToText(html: string): string {
   return html

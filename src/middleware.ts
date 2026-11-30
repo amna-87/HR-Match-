@@ -1,8 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
+import { canonicalRedirect } from "@/lib/canonical-host";
 import { IP_LIMITS, ipAllowed, rateLimitClass } from "@/lib/security/ip-limit";
 
 export async function middleware(request: NextRequest) {
+  const moved = canonicalRedirect(
+    request.headers.get("host"),
+    request.nextUrl.pathname + request.nextUrl.search,
+    process.env.NEXT_PUBLIC_APP_URL,
+  );
+  if (moved) return NextResponse.redirect(moved, 308);
   const cls = rateLimitClass(request.nextUrl.pathname);
   if (cls) {
     const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";

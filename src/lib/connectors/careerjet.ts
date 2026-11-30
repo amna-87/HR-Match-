@@ -35,7 +35,7 @@ export const careerjet: FeedConnector = {
       sort: "date",
       user_ip: "0.0.0.0",
       user_agent: BOT_USER_AGENT,
-      url: (process.env.NEXT_PUBLIC_APP_URL ?? "https://vouch-jobs.vercel.app").replace(/\/$/, "") + "/jobs",
+      url: (process.env.NEXT_PUBLIC_APP_URL ?? "https://vouch-jobs.com").replace(/\/$/, "") + "/jobs",
     });
     const res = await fetchImpl(`https://public.api.careerjet.net/search?${params}`, {
       headers: { "User-Agent": BOT_USER_AGENT, Accept: "application/json" },

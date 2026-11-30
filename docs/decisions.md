@@ -556,3 +556,11 @@ request to Google at runtime. Dark theme keeps its own steps; chart colours keep
 
 D-041 update (2026-11-26): added Vouch Ink #15101F (the palette's "Dark" swatch) for the logo's dark arch, dark
 sections (`.theme-ink`: the site footer and the "Built on trust" card) and as the dark theme's page background.
+
+## D-042 Custom domain vouch-jobs.com (2026-11-30)
+
+The site's main address is https://vouch-jobs.com (Hostinger DNS: two A records for `@`, CNAME `www` to Vercel;
+`www` redirects to the bare domain). `NEXT_PUBLIC_APP_URL` is set to it. The old vouch-jobs.vercel.app and
+hr-match-gamma.vercel.app addresses stay attached and the app redirects visitors from them (308) to vouch-jobs.com,
+except `/api/*`, so scheduled jobs and webhooks that still call an old address keep working. Supabase Auth must list
+https://vouch-jobs.com as Site URL and https://vouch-jobs.com/** as a redirect URL.
