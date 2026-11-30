@@ -126,9 +126,22 @@ export function PoolUploader({ batchCap, room, pending }: { batchCap: number; ro
     if (processing.current) return;
     processing.current = true;
     try {
+      let misses = 0;
       for (let round = 0; round < 200; round++) {
-        const res = await fetch("/api/pool/process", { method: "POST" });
-        if (!res.ok) break;
+        const res = await fetch("/api/pool/process", { method: "POST" }).catch(() => null);
+        if (!res || !res.ok) {
+          // a slow or timed-out round: try again a few times, then leave the rest to the background job
+          if (++misses <= 3) {
+            await new Promise((r) => setTimeout(r, 2000 * misses));
+            continue;
+          }
+          setMessage({
+            tone: "error",
+            text: "Your files are uploaded and waiting to be read. This is taking longer than usual: they will finish in the background, so check back in a few minutes.",
+          });
+          break;
+        }
+        misses = 0;
         const data = (await res.json()) as {
           remaining: number;
           files: { storage_path: string; status: Status; error: string | null }[];

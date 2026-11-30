@@ -67,7 +67,8 @@ export async function requireRecruiter() {
   const { data: memberships } = await s.supabase
     .from("company_members")
     .select("role, company:companies(*)")
-    .eq("user_id", s.user.id);
+    .eq("user_id", s.user.id)
+    .order("created_at"); // stable: the first workspace joined is the active one
   type Membership = { role: "admin" | "recruiter"; company: { id: string; name: string } & Record<string, unknown> };
   const list = (memberships ?? []) as unknown as Membership[];
   return { ...s, memberships: list, company: list[0]?.company ?? null, isCompanyAdmin: list[0]?.role === "admin" };
