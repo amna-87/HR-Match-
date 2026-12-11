@@ -69,7 +69,12 @@ export async function matchJobToNetwork(deps: NetworkDeps, jobId: string): Promi
      limit 60`,
     [jobId, m.ws, NETWORK_CONFIG.maxMatchesPerCandidatePerWeek],
   );
-  const threshold = deps.threshold ?? NETWORK_CONFIG.matchThreshold;
+  const envThreshold = Number(process.env.NETWORK_MATCH_THRESHOLD);
+  const threshold =
+    deps.threshold ??
+    (Number.isFinite(envThreshold) && process.env.NETWORK_MATCH_THRESHOLD
+      ? envThreshold
+      : NETWORK_CONFIG.matchThreshold);
   const scored = cands.rows
     .map((c) => ({
       c,

@@ -344,7 +344,10 @@ export default async function NetworkInbox({ searchParams }: { searchParams: Pro
                 {notes!.map((n) => (
                   <li key={n.id} className={cn("flex gap-2", n.read_at && "text-muted-foreground")}>
                     {!n.read_at && (
-                      <span className="bg-primary mt-1.5 h-2 w-2 shrink-0 rounded-full" aria-label="New" />
+                      <>
+                        <span className="bg-primary mt-1.5 h-2 w-2 shrink-0 rounded-full" aria-hidden />
+                        <span className="sr-only">New: </span>
+                      </>
                     )}
                     <span>
                       {networkNoticeText(n.type, n.payload as Record<string, never>)}{" "}

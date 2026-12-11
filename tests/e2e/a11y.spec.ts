@@ -42,6 +42,7 @@ test("public pages", async ({ page }) => {
     "/for-recruiters",
     "/jobs/00000000-0000-4000-8000-00000000f003",
     "/companies/northwind-traders",
+    "/consent/n/not-a-real-token-aaaaaaaaaaaaaaaa",
   ]) {
     await audit(page, path);
   }
@@ -64,6 +65,9 @@ test("recruiter pages", async ({ page }) => {
     "/recruiter/jobs/add",
     "/recruiter/talent",
     "/recruiter/talent?job=00000000-0000-4000-8000-00000000f001",
+    "/recruiter/network",
+    "/recruiter/network?tab=candidates",
+    "/recruiter/network/settings",
   ]) {
     await audit(page, path);
   }
@@ -74,6 +78,7 @@ test("admin pages", async ({ page }) => {
   for (const path of [
     "/admin",
     "/admin/users",
+    "/admin/network",
     "/admin/jobs",
     "/admin/sourced/new",
     "/admin/takedowns",

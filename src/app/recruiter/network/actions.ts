@@ -141,7 +141,7 @@ export async function decideNetworkRequest(_prev: DecideState, formData: FormDat
     p_token_hash: t?.hash ?? null,
   });
   if (error) return { error: error.message };
-  revalidatePath("/recruiter/network");
+  // no revalidate on accept: the one-time message must stay on screen until the recruiter copies it
   if (!accept || !t)
     go(
       safeBack(formData, "/recruiter/network?tab=candidates"),
@@ -166,7 +166,6 @@ export async function renewConsentLink(_prev: DecideState, formData: FormData): 
 export async function markConsentSent(matchId: string) {
   const { supabase } = await requireRecruiter();
   await supabase.rpc("network_mark_consent_sent", { p_match_id: matchId, p_channel: "copy" });
-  revalidatePath("/recruiter/network");
 }
 
 /**
@@ -198,7 +197,6 @@ export async function emailConsent(matchId: string, message: string): Promise<{ 
     return { ok: false, error: "The email could not be sent. Copy the message instead." };
   }
   await supabase.rpc("network_mark_consent_sent", { p_match_id: matchId, p_channel: "email" });
-  revalidatePath("/recruiter/network");
   return { ok: true };
 }
 

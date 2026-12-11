@@ -107,6 +107,9 @@ export function buildAnonymousSummary(p: PoolPersonForSummary, reason: string): 
     education: educationLevel(p.education),
     city: cityOnly(p.location),
     languages: (p.languages ?? []).slice(0, 5),
-    reason: scrubText(reason, p).slice(0, 240),
+    // exact years can help identify someone: show the range instead (spec section 5)
+    reason: scrubText(reason, p)
+      .replace(/\b(\d+(?:\.\d+)?)\s*years?(?=\s+(?:of\s+)?experience)/gi, (_m, n) => experienceRange(Number(n)))
+      .slice(0, 240),
   };
 }

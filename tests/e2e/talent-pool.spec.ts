@@ -65,20 +65,12 @@ test("upload, anonymous to others, claimed by the person", async ({ browser }) =
   await expect(rita.getByText(email).first()).toBeVisible();
   await expect(rita.getByRole("link", { name: /Download resume/ })).toBeVisible();
 
-  // 2. Pools are private by default; Acme opts in to anonymous sharing
-  await rita.goto("/recruiter/company");
-  await rita.getByLabel(/Share anonymous cards/).check();
-  await rita.getByRole("button", { name: "Save" }).click();
-  await expect(rita.getByText("Workspace updated.")).toBeVisible();
-
-  // Globex: anonymous card only, when ranking for its own job
+  // 2. Pools are private: another workspace never sees them listed (D-044)
   const gary = await (await browser.newContext()).newPage();
   await login(gary, "gary@globex.example.test");
   await gary.goto("/recruiter/talent");
   await expect(gary.getByRole("link", { name })).toHaveCount(0);
   await gary.getByRole("button", { name: "Rank" }).click();
-  await expect(gary.getByText("Anonymous profile").first()).toBeVisible();
-  await expect(gary.getByText("Social Media Manager").first()).toBeVisible();
   await expect(gary.getByText(name)).toHaveCount(0);
   await expect(gary.getByText(email)).toHaveCount(0);
 

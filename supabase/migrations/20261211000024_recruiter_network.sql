@@ -415,6 +415,7 @@ begin
   return query select
     case when m.status in ('revealed', 'candidate_agreed') then 'agreed'
          when m.status = 'candidate_declined' then 'declined'
+         when m.status = 'expired' then 'expired'
          when m.status <> 'candidate_pending' then 'closed'
          when m.consent_expires_at < now() then 'expired'
          else 'pending' end,
@@ -440,13 +441,13 @@ begin
   values (m.id, m.candidate_id, case when p_agree then 'agreed' else 'declined' end, p_token_hash,
           left(p_ip_hash, 64), left(p_ua_hash, 64));
   if p_agree then
-    update public.network_matches set status = 'revealed', revealed_at = now(), consent_token_hash = null where id = m.id;
+    update public.network_matches set status = 'revealed', revealed_at = now() where id = m.id;
     perform public.network_notify(m.requesting_workspace_id, 'network_revealed',
       jsonb_build_object('match_id', m.id, 'job_title', (select title from public.jobs where id = m.job_id)));
     perform public.network_notify(m.sharing_workspace_id, 'network_candidate_agreed',
       jsonb_build_object('match_id', m.id, 'job_title', (select title from public.jobs where id = m.job_id)));
   else
-    update public.network_matches set status = 'candidate_declined', consent_token_hash = null where id = m.id;
+    update public.network_matches set status = 'candidate_declined' where id = m.id;
     perform public.network_notify(m.requesting_workspace_id, 'network_not_available',
       jsonb_build_object('match_id', m.id, 'job_title', (select title from public.jobs where id = m.job_id)));
     perform public.network_notify(m.sharing_workspace_id, 'network_candidate_declined',
@@ -589,7 +590,7 @@ begin
   update public.network_matches set status = 'expired'
   where status = 'requested' and decision_due_at < now();
   get diagnostics n1 = row_count;
-  update public.network_matches set status = 'expired', consent_token_hash = null
+  update public.network_matches set status = 'expired'
   where status = 'candidate_pending' and consent_expires_at < now();
   get diagnostics n2 = row_count;
   return n1 + n2;

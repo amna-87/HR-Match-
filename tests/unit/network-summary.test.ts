@@ -49,6 +49,8 @@ describe("network anonymous summary (spec section 5)", () => {
     });
     expect(s.skills).toHaveLength(8);
     expect(s.reason).not.toContain("Unilever");
+    expect(s.reason).toContain("5-8 years experience");
+    expect(s.reason).not.toMatch(/\b6 years/);
     expect(JSON.stringify(s)).not.toMatch(/Ayesha|Khan|Nestl|LUMS|House 12|Street 4|DHA/);
   });
 
