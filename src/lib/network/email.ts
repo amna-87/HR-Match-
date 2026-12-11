@@ -50,7 +50,8 @@ export function networkNoticeText(type: string, p: Payload): string {
 export function networkEmail(to: string, lines: string[], base: string): OutgoingEmail {
   const inbox = `${base}/recruiter/network`;
   const settings = `${base}/recruiter/network/settings`;
-  const subject = lines.length === 1 ? lines[0].replace(/\.$/, "") : `${lines.length} updates from the Vouch Recruiter Network`;
+  const subject =
+    lines.length === 1 ? lines[0].replace(/\.$/, "") : `${lines.length} updates from the Vouch Recruiter Network`;
   const html = `<!doctype html><html><body style="margin:0;background:#f8f6fc;font-family:Inter,system-ui,sans-serif;color:#23343b">
 <div style="max-width:560px;margin:0 auto;padding:24px">
 <p style="font-weight:700;font-size:18px;margin:0 0 16px">Vouch</p>
@@ -92,7 +93,10 @@ export async function deliverNetworkEmails(
   const byUser = new Map<string, Row[]>();
   for (const r of rows.rows) {
     if (!r.email || r.suppressed) {
-      await deps.db.query("update public.notifications set delivery_status = 'skipped', last_error = 'no address or opted out' where id = $1", [r.id]);
+      await deps.db.query(
+        "update public.notifications set delivery_status = 'skipped', last_error = 'no address or opted out' where id = $1",
+        [r.id],
+      );
       continue;
     }
     const key = opts.digest ? r.user_id : r.id;
@@ -101,7 +105,11 @@ export async function deliverNetworkEmails(
   let sent = 0;
   let skipped = 0;
   for (const group of byUser.values()) {
-    const email = networkEmail(group[0].email!, group.map((r) => networkNoticeText(r.type, r.payload)), base);
+    const email = networkEmail(
+      group[0].email!,
+      group.map((r) => networkNoticeText(r.type, r.payload)),
+      base,
+    );
     try {
       const res = await deps.sender.send(email);
       await deps.db.query(

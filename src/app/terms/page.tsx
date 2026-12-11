@@ -39,12 +39,21 @@ export default function TermsPage() {
         receive complaints or break these rules. Jobs added from other sources must be shared with you or published for
         reuse; no scraping.
       </p>
-      <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">6. Fees and plans</h2>
+      <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">6. Recruiter Network</h2>
+      <p>
+        The Recruiter Network is optional and off by default. A workspace that turns it on accepts the network terms
+        shown in its settings: share only people who gave you their resume for job opportunities and whom you mark
+        &ldquo;can refer&rdquo;; use the anonymous summary only to decide whether to ask for an introduction and never
+        try to identify the person; ask only for real roles; never record a candidate&apos;s consent on their behalf;
+        and use details received after an introduction only for that opportunity. There are no referral fees. We may
+        limit, pause or suspend network access after misuse or complaints, and we log every step.
+      </p>
+      <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">7. Fees and plans</h2>
       <p>
         {appName} is currently free, with usage limits on the free plan (talent pool size, messages per day, connected
         job sources). We will give notice before introducing any recruiter fees. Candidates will never pay.
       </p>
-      <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">7. Liability</h2>
+      <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">8. Liability</h2>
       <p>We provide the service as-is and do not guarantee employment outcomes. [To be completed with legal review.]</p>
     </article>
   );

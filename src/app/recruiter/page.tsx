@@ -111,16 +111,17 @@ export default async function RecruiterHome({ searchParams }: { searchParams: Pr
     .select("id, title, status, published_at, expires_at, source_type, visibility, applications(count)")
     .eq("owner_workspace_id", company.id)
     .order("created_at", { ascending: false });
-  const [{ data: usageRows }, { data: introRows }, { count: processing }] = await Promise.all([
+  const [{ data: usageRows }, { data: introRows }, { count: processing }, { data: net }] = await Promise.all([
     supabase.rpc("workspace_usage", { p_workspace_id: company.id }),
-    supabase.rpc("introductions_for_my_pool", { p_workspace_id: company.id }),
+    supabase.rpc("network_matches_for_my_pool", { p_ws: company.id }),
     supabase
       .from("pool_import_files")
       .select("id", { count: "exact", head: true })
       .eq("workspace_id", company.id)
       .in("status", ["queued", "parsing"]),
+    supabase.from("network_settings").select("enabled").eq("workspace_id", company.id).maybeSingle(),
   ]);
-  const pendingIntros = ((introRows ?? []) as { status: string }[]).filter((i) => i.status === "waiting_owner").length;
+  const pendingIntros = ((introRows ?? []) as { status: string }[]).filter((i) => i.status === "requested").length;
   return (
     <div className="space-y-6">
       <Flash searchParams={sp} />
@@ -129,7 +130,7 @@ export default async function RecruiterHome({ searchParams }: { searchParams: Pr
         name={company.name}
         usage={(usageRows as never[] | null)?.[0] ?? null}
         pendingIntros={pendingIntros}
-        sharing={Boolean((company as { share_pool_anonymously?: boolean }).share_pool_anonymously)}
+        sharing={Boolean(net?.enabled)}
         processing={processing ?? 0}
       />
       <div id="jobs" className="flex flex-wrap items-center justify-between gap-3 pt-2">

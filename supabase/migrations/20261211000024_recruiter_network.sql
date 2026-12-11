@@ -660,3 +660,14 @@ language plpgsql security definer set search_path = public as $$
 begin
   raise exception 'introductions now go through the Recruiter Network' using errcode = '0A000';
 end $$;
+
+-- The pool owner may no longer record consent on the person's behalf (spec 4.7).
+create or replace function public.answer_introduction_as_owner(p_id uuid, p_person_agreed boolean, p_lawful_basis boolean)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  raise exception 'introductions now go through the Recruiter Network' using errcode = '0A000';
+end $$;
+-- Close old requests still waiting; accepted ones stay readable for history.
+update public.intro_requests set status = 'withdrawn', decided_at = now()
+where status in ('waiting_owner', 'waiting_person');

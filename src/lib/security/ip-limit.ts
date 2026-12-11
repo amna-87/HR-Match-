@@ -5,7 +5,7 @@ type Bucket = { count: number; reset: number };
 const buckets = new Map<string, Bucket>();
 let lastSweep = 0;
 
-export const IP_LIMITS = { page: 240, api: 120 } as const; // per minute
+export const IP_LIMITS = { page: 240, api: 120, consent: 30 } as const; // per minute
 
 export function ipAllowed(key: string, limit: number, now = Date.now()): boolean {
   if (now - lastSweep > 60_000) {
@@ -23,6 +23,7 @@ export function ipAllowed(key: string, limit: number, now = Date.now()): boolean
 
 export function rateLimitClass(pathname: string): keyof typeof IP_LIMITS | null {
   if (pathname.startsWith("/api/")) return "api";
+  if (pathname.startsWith("/consent/")) return "consent"; // single-use links: slow down guessing
   if (
     pathname === "/jobs" ||
     pathname.startsWith("/jobs/") ||

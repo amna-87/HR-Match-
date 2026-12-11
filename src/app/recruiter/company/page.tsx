@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { redirect } from "next/navigation";
 import { requireRecruiter } from "@/lib/auth/session";
@@ -90,15 +91,14 @@ export default async function CompanyPage({ searchParams }: { searchParams: Prom
                 </p>
               </div>
               <div className="border-border space-y-1 rounded-xl border p-4 sm:col-span-2">
-                <Checkbox
-                  name="share_pool_anonymously"
-                  label="Share anonymous cards from our talent pool with the Vouch network"
-                  defaultChecked={c.share_pool_anonymously}
-                />
+                <p className="text-sm font-medium">Recruiter Network</p>
                 <p className="text-muted-foreground text-xs">
-                  Off by default: your uploaded resumes are visible only to your workspace. If on, other recruiters see
-                  a card with headline, location, experience and skills, never the name, contact details or file. They
-                  get full details only after the person agrees to an introduction.
+                  Your uploaded resumes are visible only to your workspace. To help other recruiters with candidates who
+                  fit their roles (and get help with yours), join the{" "}
+                  <Link href="/recruiter/network/settings" className="text-primary underline">
+                    Recruiter Network
+                  </Link>
+                  . Only people you mark “can refer” take part, and the candidate decides before anything is shared.
                 </p>
               </div>
               {isCompanyAdmin && <SubmitButton>Save</SubmitButton>}

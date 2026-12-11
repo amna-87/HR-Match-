@@ -44,8 +44,8 @@ export function RecruiterOverview({
     },
     {
       done: sharing,
-      label: "Optional: share anonymous cards to get introductions",
-      href: "/recruiter/company",
+      label: "Optional: join the Recruiter Network to share and receive candidates",
+      href: "/recruiter/network/settings",
       cta: "Settings",
     },
   ];
@@ -70,10 +70,10 @@ export function RecruiterOverview({
     },
     {
       icon: Handshake,
-      label: "Introduction requests",
+      label: "Network requests",
       value: `${pendingIntros}`,
       sub: "waiting",
-      href: "/recruiter/talent",
+      href: "/recruiter/network?tab=candidates",
       cap: 0,
     },
   ];

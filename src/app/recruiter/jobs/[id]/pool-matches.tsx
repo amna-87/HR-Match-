@@ -2,17 +2,15 @@ import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Network, Users } from "lucide-react";
 import { rankPoolForJob, type PoolMatch } from "@/lib/pool/rank";
-import { requestIntroduction } from "../../introductions/actions";
+import { requestNetworkIntro } from "../../network/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { POOL_STATUS_LABELS } from "@/lib/pool/labels";
 
-const INTRO_LABEL: Record<string, string> = {
-  waiting_owner: "Asked: waiting for the person",
-  waiting_person: "Asked: waiting for the person",
-  accepted: "Introduced",
-  declined: "Not available",
-  withdrawn: "Withdrawn",
+const NETWORK_STATUS: Record<string, string> = {
+  requested: "Requested: waiting for the recruiter",
+  waiting_for_candidate: "Accepted: asking the candidate",
+  not_available: "Not available",
 };
 
 function Score({ score }: { score: number }) {
@@ -25,7 +23,26 @@ function Score({ score }: { score: number }) {
  * The own-pool list is selectable for outreach (C2).
  */
 export async function PoolMatches({ supabase, jobId }: { supabase: SupabaseClient; jobId: string }) {
-  const { own, network } = await rankPoolForJob(supabase, jobId, 30);
+  const [{ own }, { data: net }] = await Promise.all([
+    rankPoolForJob(supabase, jobId, 30),
+    supabase
+      .from("network_matches_for_requester")
+      .select("id, score, status, anonymous_summary")
+      .eq("job_id", jobId)
+      .order("score", { ascending: false }),
+  ]);
+  const network = (net ?? []) as {
+    id: string;
+    score: number;
+    status: keyof typeof NETWORK_STATUS | "available" | "revealed";
+    anonymous_summary: {
+      title?: string;
+      experience?: string;
+      city?: string | null;
+      education?: string | null;
+      skills?: string[];
+    };
+  }[];
   return (
     <div className="space-y-8">
       <section aria-labelledby="pool-h" className="space-y-3">
@@ -50,54 +67,60 @@ export async function PoolMatches({ supabase, jobId }: { supabase: SupabaseClien
 
       {network.length > 0 && (
         <section id="network" aria-labelledby="net-h" className="space-y-3">
-          <h2 id="net-h" className="flex items-center gap-2 text-xl font-semibold tracking-tight lg:text-2xl">
-            <Network className="h-5 w-5" aria-hidden /> From the Vouch network
-          </h2>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 id="net-h" className="flex items-center gap-2 text-xl font-semibold tracking-tight lg:text-2xl">
+              <Network className="h-5 w-5" aria-hidden /> From the Recruiter Network
+            </h2>
+            <Link href="/recruiter/network" className="text-primary text-sm font-medium hover:underline">
+              Network inbox
+            </Link>
+          </div>
           <p className="text-muted-foreground text-sm">
-            Anonymous profiles other recruiters chose to share. Ask for an introduction: we ask the person first, and
-            you see their name, contact details and resume only if they agree.
+            Anonymous candidates other recruiters marked “can refer”. Ask for an introduction: the other recruiter
+            accepts, then the candidate decides. You see their details only if they say yes.
           </p>
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {network.map((m) => (
-              <li key={m.candidateId} className="border-border bg-card space-y-2 rounded-2xl border p-4">
+              <li key={m.id} className="border-border bg-card space-y-2 rounded-2xl border p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-medium">{m.headline || "Anonymous profile"}</p>
-                  <Score score={m.score} />
+                  <p className="font-medium">{m.anonymous_summary.title || "Anonymous candidate"}</p>
+                  <Score score={Number(m.score)} />
                 </div>
                 <p className="text-muted-foreground text-sm">
-                  {[m.location, `${m.experienceYears} yrs`].filter(Boolean).join(" · ")}
+                  {[m.anonymous_summary.experience, m.anonymous_summary.city, m.anonymous_summary.education]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
-                <p className="text-xs">{m.skills.slice(0, 10).join(", ")}</p>
-                <p className="text-muted-foreground text-xs">{m.reason}</p>
-                {m.intro && m.intro.status !== "withdrawn" ? (
-                  <p className="text-sm font-medium">
-                    {m.intro.status === "accepted" ? (
-                      <Link href={`/recruiter/introductions/${m.intro.id}`} className="text-primary underline">
-                        Introduced: view profile
-                      </Link>
-                    ) : (
-                      INTRO_LABEL[m.intro.status]
-                    )}
-                  </p>
-                ) : (
-                  <form action={requestIntroduction} className="space-y-2">
-                    <input type="hidden" name="job_id" value={jobId} />
-                    <input type="hidden" name="pool_candidate_id" value={m.candidateId} />
-                    <label className="sr-only" htmlFor={`msg-${m.candidateId}`}>
-                      Message to the person (optional)
+                <p className="text-xs">{(m.anonymous_summary.skills ?? []).join(", ")}</p>
+                {m.status === "available" ? (
+                  <form action={requestNetworkIntro} className="space-y-2">
+                    <input type="hidden" name="match_id" value={m.id} />
+                    <input type="hidden" name="back" value={`/recruiter/jobs/${jobId}#network`} />
+                    <label className="sr-only" htmlFor={`msg-${m.id}`}>
+                      Note to the other recruiter (optional)
                     </label>
                     <textarea
-                      id={`msg-${m.candidateId}`}
-                      name="message"
+                      id={`msg-${m.id}`}
+                      name="note"
                       rows={2}
                       maxLength={1000}
-                      placeholder="Optional note to the person, e.g. why this role suits them"
+                      placeholder="Optional note, e.g. why this role suits them"
                       className="border-border bg-background w-full rounded-lg border px-3 py-2 text-sm"
                     />
                     <Button size="sm" variant="outline">
                       Request introduction
                     </Button>
                   </form>
+                ) : (
+                  <p className="text-sm font-medium">
+                    {m.status === "revealed" ? (
+                      <Link href={`/recruiter/network/${m.id}`} className="text-primary underline">
+                        Introduced: view profile
+                      </Link>
+                    ) : (
+                      NETWORK_STATUS[m.status]
+                    )}
+                  </p>
                 )}
               </li>
             ))}

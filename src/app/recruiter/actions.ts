@@ -52,7 +52,6 @@ export async function updateCompany(formData: FormData) {
       location: sanitizeLine(String(formData.get("location") ?? ""), 200) || null,
       show_name_on_vetted_badge: formData.get("show_name_on_vetted_badge") === "on",
       kind: formData.get("kind") === "personal" ? "personal" : "company",
-      share_pool_anonymously: formData.get("share_pool_anonymously") === "on",
     })
     .eq("id", company!.id);
   if (error) go("/recruiter/company", "error", error.message);

@@ -20,16 +20,28 @@ export default function PrivacyPage() {
       <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">Resumes uploaded by recruiters</h2>
       <p>
         A recruiter may add resumes they received (for example, people who applied to them) to their private talent pool
-        on {appName}, after confirming they may do so. A pool is visible only to that recruiter&apos;s workspace. A
-        workspace may choose to let other recruiters see an <strong>anonymous card</strong> (headline, location, years
-        of experience, skills), never your name, contact details or resume file. Another recruiter can only see your
-        details if you agree to an introduction: in your dashboard if you are on {appName}, or by telling the recruiter
-        who holds your resume.
+        on {appName}, after confirming they may do so. A pool is visible only to that recruiter&apos;s workspace and is
+        never listed or searchable by anyone else.
       </p>
       <p>
         If you sign up with the same email address, your dashboard shows which recruiter holds your resume. You can add
         it to your own profile or delete it from their pool. Deleting your account deletes these profiles too. You can
         also ask us to remove one at {process.env.SUPPORT_EMAIL ?? "support@example.com"}.
+      </p>
+      <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">Recruiter Network introductions</h2>
+      <p>
+        Recruiters who join the {appName} Recruiter Network can mark people in their pool as &ldquo;can refer&rdquo;. If
+        another recruiter&apos;s job matches you, that recruiter sees only an <strong>anonymous summary</strong>: a
+        job-title category, a range of years of experience, up to eight skills, education level, city or region and
+        languages. Never your name, contact details, employers, schools, address, photo or resume. We never use age,
+        gender, religion, ethnicity, nationality or marital status for matching.
+      </p>
+      <p>
+        If they ask for an introduction and the recruiter who holds your resume agrees, you receive a message with a
+        secure link. Your resume and contact details go to the asking recruiter <strong>only if you say yes</strong> on
+        that page. Saying no has no consequences; the asking recruiter is told only that you are not available. On the
+        same page you can ask to be removed from the network everywhere. We keep a record of your answer and of every
+        step (who asked, when, and the outcome) to protect you and to stop misuse.
       </p>
       <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">Messages from recruiters</h2>
       <p>

@@ -33,6 +33,7 @@ const links: Record<Role, NavItem[]> = {
     ["/recruiter/jobs/new", "Post a job"],
     ["/recruiter/talent", "Talent pool"],
     ["/recruiter/sources", "Job sources"],
+    ["/recruiter/network", "Network"],
   ],
   admin: [
     ["/admin", "Dashboard"],
@@ -57,7 +58,8 @@ const accountLinks: Record<Role, AccountLink[]> = {
     { href: "/recruiter/company", label: "Workspace & team", icon: <Building2 /> },
     { href: "/recruiter/talent", label: "Talent pool", icon: <Users /> },
     { href: "/recruiter/sources", label: "Job sources & feeds", icon: <Rss /> },
-    { href: "/recruiter/introductions", label: "Introductions", icon: <Handshake /> },
+    { href: "/recruiter/network", label: "Recruiter Network", icon: <Handshake /> },
+    { href: "/recruiter/network/settings", label: "Network settings", icon: <Settings /> },
     { href: "/?site=1", label: "Vouch home page", icon: <Home /> },
   ],
   admin: [
@@ -69,7 +71,8 @@ const accountLinks: Record<Role, AccountLink[]> = {
     { href: "/recruiter", label: "Recruiting: my jobs", icon: <Briefcase /> },
     { href: "/recruiter/talent", label: "Recruiting: talent pool", icon: <UserRound /> },
     { href: "/recruiter/sources", label: "Recruiting: job sources", icon: <Rss /> },
-    { href: "/recruiter/introductions", label: "Recruiting: introductions", icon: <Handshake /> },
+    { href: "/recruiter/network", label: "Recruiting: Recruiter Network", icon: <Handshake /> },
+    { href: "/admin/network", label: "Network reports & access", icon: <Shield /> },
     { href: "/recruiter/company", label: "Recruiting: workspace", icon: <Building2 /> },
     { href: "/?site=1", label: "Vouch home page", icon: <Home /> },
   ],

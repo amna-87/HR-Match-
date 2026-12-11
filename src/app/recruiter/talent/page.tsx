@@ -17,7 +17,8 @@ import { Flash } from "@/components/flash";
 import { PoolUploader } from "@/components/pool-uploader";
 import { POOL_STATUS_LABELS } from "@/lib/pool/labels";
 import { setPoolStatus } from "./actions";
-import { answerIntroAsOwner } from "../introductions/actions";
+import { setCanRefer } from "../network/actions";
+import { Network } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
@@ -106,19 +107,23 @@ export default async function TalentPoolPage({ searchParams }: { searchParams: P
         .order("created_at", { ascending: false }),
       supabase.from("pool_candidates").select("tags").eq("workspace_id", ws.id).neq("tags", "{}").limit(1000),
     ]);
-  const { data: introData } = await supabase.rpc("introductions_for_my_pool", { p_workspace_id: ws.id });
-  const intros = (
-    (introData ?? []) as {
-      id: string;
-      status: string;
-      message: string | null;
-      pool_candidate_id: string;
-      person: string;
-      job_title: string;
-      requesting_company: string;
-    }[]
-  ).filter((i) => i.status === "waiting_owner");
+  const [{ data: netSettings }, { data: netRows }] = await Promise.all([
+    supabase.from("network_settings").select("enabled").eq("workspace_id", ws.id).maybeSingle(),
+    supabase.rpc("network_matches_for_my_pool", { p_ws: ws.id }),
+  ]);
+  const networkOn = Boolean(netSettings?.enabled);
+  const netWaiting = ((netRows ?? []) as { status: string }[]).filter((r) => r.status === "requested").length;
   const list = (rows ?? []) as PoolRow[];
+  const { data: referRows } = list.length
+    ? await supabase
+        .from("pool_candidates")
+        .select("id, can_refer")
+        .in(
+          "id",
+          list.map((r) => r.id),
+        )
+    : { data: [] as { id: string; can_refer: boolean }[] };
+  const canRefer = new Set((referRows ?? []).filter((r) => r.can_refer).map((r) => r.id));
   const total = list[0]?.total ?? 0;
   const allTags = [...new Set((tags ?? []).flatMap((t) => t.tags as string[]))].sort();
   const filtered = Boolean(sp.q || sp.skills || sp.title || sp.location || sp.min_exp || sp.tag || sp.status || ask);
@@ -178,51 +183,33 @@ export default async function TalentPoolPage({ searchParams }: { searchParams: P
         }
       />
 
-      {intros.length > 0 && (
-        <Card className="border-sky-300">
-          <CardHeader>
-            <CardTitle>Introduction requests ({intros.length})</CardTitle>
-            <CardDescription>
-              Another recruiter would like to meet someone from your pool. Ask the person (outside Vouch). Their details
-              are shared only if they agree.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul className="divide-border divide-y">
-              {intros.map((i) => (
-                <li key={i.id} className="space-y-2 py-3">
-                  <p className="text-sm">
-                    <strong>{i.requesting_company}</strong> asks about{" "}
-                    <Link href={`/recruiter/talent/${i.pool_candidate_id}`} prefetch={false} className="underline">
-                      {i.person}
-                    </Link>{" "}
-                    for <strong>{i.job_title}</strong>.
-                  </p>
-                  {i.message && <p className="text-muted-foreground text-sm italic">&ldquo;{i.message}&rdquo;</p>}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <form action={answerIntroAsOwner} className="flex flex-wrap items-center gap-2">
-                      <input type="hidden" name="id" value={i.id} />
-                      <input type="hidden" name="decision" value="agreed" />
-                      <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" name="lawful_basis" required /> The person agreed to share their resume
-                        with this recruiter
-                      </label>
-                      <Button size="sm">They agreed</Button>
-                    </form>
-                    <form action={answerIntroAsOwner}>
-                      <input type="hidden" name="id" value={i.id} />
-                      <input type="hidden" name="decision" value="declined" />
-                      <Button size="sm" variant="outline">
-                        They said no
-                      </Button>
-                    </form>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
+      <div className="border-border bg-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-sm shadow-(--shadow-card)">
+        <p className="flex items-center gap-2">
+          <Network className="text-primary h-4 w-4 shrink-0" aria-hidden />
+          {networkOn ? (
+            <span>
+              Recruiter Network is on. People you mark <strong>can refer</strong> may be matched to other
+              recruiters&apos; jobs; they decide before anything is shared.
+              {netWaiting > 0 && (
+                <strong>
+                  {" "}
+                  {netWaiting} request{netWaiting === 1 ? "" : "s"} waiting for you.
+                </strong>
+              )}
+            </span>
+          ) : (
+            <span>
+              Join the Recruiter Network to help other recruiters (and get help) with candidates who fit their roles.
+            </span>
+          )}
+        </p>
+        <Link
+          href={networkOn ? "/recruiter/network?tab=candidates" : "/recruiter/network/settings"}
+          className={buttonClasses(netWaiting ? "default" : "outline", "sm")}
+        >
+          {networkOn ? "Network inbox" : "Turn it on"}
+        </Link>
+      </div>
 
       <Card>
         <CardHeader>
@@ -312,34 +299,72 @@ export default async function TalentPoolPage({ searchParams }: { searchParams: P
             {total} {filtered ? "matching " : ""}profile{total === 1 ? "" : "s"}
             {ask ? ", best matches first" : ""}
           </p>
+          {list.length > 0 && (
+            <form
+              id="bulk-refer"
+              action={setCanRefer}
+              className="bg-muted/60 flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 text-sm"
+            >
+              <input type="hidden" name="back" value="/recruiter/talent" />
+              <span className="text-muted-foreground mr-1">Recruiter Network, selected people:</span>
+              <Button size="sm" variant="outline" name="value" value="true">
+                Mark “can refer”
+              </Button>
+              <Button size="sm" variant="ghost" name="value" value="false">
+                Stop sharing
+              </Button>
+            </form>
+          )}
           {list.length ? (
             <ul className="divide-border divide-y">
               {list.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
-                  <div className="min-w-0 space-y-1">
-                    <p className="flex flex-wrap items-center gap-2 font-medium">
-                      <Link href={`/recruiter/talent/${r.id}`} prefetch={false} className="hover:underline">
-                        {r.full_name || "Unnamed profile"}
-                      </Link>
-                      {r.do_not_contact && <Badge tone="danger">Do not contact</Badge>}
-                      {r.claimed && <Badge tone="success">On Vouch</Badge>}
-                      {r.tags.map((t) => (
-                        <Badge key={t}>{t}</Badge>
-                      ))}
-                    </p>
-                    <p className="text-muted-foreground text-sm">
-                      {[
-                        r.headline || r.latest_title,
-                        r.latest_employer,
-                        r.location,
-                        `${Number(r.experience_years) || 0} yrs`,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                    <p className="text-xs">{r.skills.slice(0, 12).join(", ")}</p>
+                  <div className="flex min-w-0 items-start gap-3">
+                    <input
+                      type="checkbox"
+                      name="ids"
+                      value={r.id}
+                      form="bulk-refer"
+                      disabled={r.do_not_contact}
+                      aria-label={`Select ${r.full_name || "this profile"} for the Recruiter Network`}
+                      className="accent-primary mt-1.5 h-4 w-4 shrink-0"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <p className="flex flex-wrap items-center gap-2 font-medium">
+                        <Link href={`/recruiter/talent/${r.id}`} prefetch={false} className="hover:underline">
+                          {r.full_name || "Unnamed profile"}
+                        </Link>
+                        {canRefer.has(r.id) && <Badge tone="vetted">Can refer</Badge>}
+                        {r.do_not_contact && <Badge tone="danger">Do not contact</Badge>}
+                        {r.claimed && <Badge tone="success">On Vouch</Badge>}
+                        {r.tags.map((t) => (
+                          <Badge key={t}>{t}</Badge>
+                        ))}
+                      </p>
+                      <p className="text-muted-foreground text-sm">
+                        {[
+                          r.headline || r.latest_title,
+                          r.latest_employer,
+                          r.location,
+                          `${Number(r.experience_years) || 0} yrs`,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                      <p className="text-xs">{r.skills.slice(0, 12).join(", ")}</p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!r.do_not_contact && (
+                      <form action={setCanRefer}>
+                        <input type="hidden" name="ids" value={r.id} />
+                        <input type="hidden" name="value" value={String(!canRefer.has(r.id))} />
+                        <input type="hidden" name="back" value="/recruiter/talent" />
+                        <Button size="sm" variant="ghost">
+                          {canRefer.has(r.id) ? "Stop sharing" : "Can refer"}
+                        </Button>
+                      </form>
+                    )}
                     {r.similarity != null && (
                       <Badge tone="info">{Math.round(Number(r.similarity) * 100)}% similar</Badge>
                     )}

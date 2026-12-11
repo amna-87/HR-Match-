@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireRecruiter } from "@/lib/auth/session";
 import { savePoolProfile, deletePoolCandidate, updatePoolMeta } from "../actions";
+import { setCanRefer } from "../../network/actions";
 import { ProfileForm } from "@/components/profile-form";
 import type { ProfileInput } from "@/lib/profile-schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -78,6 +79,7 @@ export default async function PoolProfilePage({
             <CardTitle>{p.full_name || "Unnamed profile"}</CardTitle>
             <Badge tone="info">{POOL_STATUS_LABELS[p.status as keyof typeof POOL_STATUS_LABELS]}</Badge>
             {p.do_not_contact && <Badge tone="danger">Do not contact</Badge>}
+            {p.can_refer && <Badge tone="vetted">Can refer</Badge>}
             {p.claimed_candidate_id && <Badge tone="success">Now on Vouch</Badge>}
           </div>
           <CardDescription>
@@ -96,6 +98,16 @@ export default async function PoolProfilePage({
             <a href={`/api/recruiter/talent-resume/${id}`} className={buttonClasses("outline", "sm")}>
               Download resume ({p.original_filename})
             </a>
+          )}
+          {!p.do_not_contact && (
+            <form action={setCanRefer}>
+              <input type="hidden" name="ids" value={id} />
+              <input type="hidden" name="value" value={String(!p.can_refer)} />
+              <input type="hidden" name="back" value={`/recruiter/talent/${id}`} />
+              <Button size="sm" variant="outline">
+                {p.can_refer ? "Stop sharing in the Recruiter Network" : "Can refer (Recruiter Network)"}
+              </Button>
+            </form>
           )}
           <form action={deletePoolCandidate}>
             <input type="hidden" name="id" value={id} />
