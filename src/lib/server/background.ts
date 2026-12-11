@@ -1,5 +1,7 @@
 import "server-only";
 import { after } from "next/server";
+import { matchJobToNetwork } from "@/lib/network/match";
+import { deliverNetworkEmails } from "@/lib/network/email";
 import { matchCandidate, matchJob } from "@/lib/matching/engine";
 import { runNotifier } from "@/lib/email/notifier";
 import { getEmailSender } from "@/lib/email/sender";
@@ -18,6 +20,14 @@ export function scheduleJobMatching(jobId: string) {
       await runNotifier({ db: getPool(), sender: getEmailSender() });
     } catch (e) {
       console.error("[background] job matching failed", jobId, e);
+    }
+    try {
+      // Recruiter Network: people other recruiters marked "can refer" (D-044)
+      const deps = engineDeps();
+      if (await matchJobToNetwork({ db: deps.db, embedder: deps.embedder }, jobId))
+        await deliverNetworkEmails({ db: getPool(), sender: getEmailSender() }, { digest: false });
+    } catch (e) {
+      console.error("[background] network matching failed", jobId, e);
     }
   });
 }

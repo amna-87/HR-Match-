@@ -14,7 +14,7 @@ let globexJob2: string;
 const pool: Record<string, string> = {};
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");
 
-async function addPool(key: string, ws = IDS.acme, extra: { dnc?: boolean; email?: string } = {}) {
+async function addPool(key: string, ws: string = IDS.acme, extra: { dnc?: boolean; email?: string } = {}) {
   const r = await db.service<{ id: string }>(
     `insert into pool_candidates(workspace_id, full_name, headline, contact_email, contact_phone, notes, storage_path, do_not_contact)
      values ($1, $2, 'Sales executive', $3, '+92 300 1234567', 'Private note', $4, $5) returning id`,
@@ -189,7 +189,7 @@ describe("request, decision and the person's consent", () => {
     const mine = (await db.as(IDS.rita)("select * from network_matches_for_my_pool($1)", [IDS.acme])).rows.find(
       (x) => x.match_id === m,
     );
-    expect(mine.requester).toBe("Globex Financial");
+    expect(mine?.requester).toBe("Globex Financial");
     await expect(db.as(IDS.gary)("select network_decide($1, true, null, $2)", [m, hash(token)])).rejects.toThrow(
       /request not found/,
     );

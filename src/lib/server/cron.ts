@@ -5,6 +5,8 @@ import { runNotifier } from "@/lib/email/notifier";
 import type { EmailSender } from "@/lib/email/sender";
 import { processPoolQueue, type PoolProcessDeps } from "@/lib/pool/process";
 import { syncDueFeeds, type SyncDeps } from "@/lib/connectors/sync";
+import { runNetworkMatching } from "@/lib/network/match";
+import { deliverNetworkEmails } from "@/lib/network/email";
 
 /** One scheduled tick: expire stale items, catch up on matching, then notify. */
 export async function runScheduledTick(
@@ -19,5 +21,10 @@ export async function runScheduledTick(
   const expiry = (await db.query<{ r: Record<string, number> }>("select public.run_expiry() as r")).rows[0].r;
   const matching = await runPendingMatching(engine);
   const notify = await runNotifier({ db, sender });
-  return { poolQueue, feedSync, expiry, matching, notify };
+  const network = await runNetworkMatching({ db, embedder: engine.embedder });
+  const networkEmails = {
+    instant: await deliverNetworkEmails({ db, sender }, { digest: false }),
+    digest: await deliverNetworkEmails({ db, sender }, { digest: true }),
+  };
+  return { poolQueue, feedSync, expiry, matching, notify, network, networkEmails };
 }

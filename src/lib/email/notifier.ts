@@ -145,6 +145,7 @@ export async function deliverPendingEmails(deps: NotifierDeps): Promise<{ sent: 
   const rows = await deps.db.query<PendingEmail>(
     `select id, user_id, type, payload, attempts from public.notifications
      where channel = 'email' and delivery_status in ('pending', 'failed') and attempts < $1
+       and type not like 'network\\_%' -- Recruiter Network emails: deliverNetworkEmails()
      order by created_at limit 200`,
     [NOTIFY_CONFIG.maxAttempts],
   );
