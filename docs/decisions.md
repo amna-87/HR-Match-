@@ -572,3 +572,39 @@ from another source has the same apply or posting link, compared without scheme,
 trailing slash. This catches the same role arriving via two job sites with differently worded titles. The existing
 title + company + location similarity check still runs after it. Job portals such as JobLeads, Indeed or LinkedIn
 are not scraped (rule 8); portals join only through official feeds/APIs.
+
+## D-044 Recruiter Network (v1.1) — audit and design choices (2026-12-11)
+
+Spec: `docs/feature-recruiter-network.md`. Audit of what existed (D-026/D-030 "introductions"):
+workspace-wide `companies.share_pool_anonymously`; anonymous cards listed live on a job page from every sharing
+pool (`talent_pool_for_job`, up to 200); `intro_requests` with the pool owner ticking "the person agreed" for
+people without an account. Gaps against the spec: no network terms or per-workspace opt-in for receiving; no
+per-candidate `can_refer`; no stored, capped, idempotent matches or notices to both sides; recruiter-asserted
+consent (spec forbids it); no expiry, caps, reports, suspension, thank-you or outcomes; anonymous card showed the raw
+headline/location (could contain an employer or street).
+
+Choices (not fixed by the spec):
+1. The new network replaces the old introductions for new activity. `talent_pool_for_job` stops returning other
+   workspaces' people (so pools cannot be browsed, principle 6); `request_introduction` is retired (raises). Old
+   `intro_requests` rows stay readable for history. `share_pool_anonymously` is no longer used; workspaces must
+   opt in again through Settings → Recruiter Network and accept the terms (no silent carry-over of consent).
+2. Opt-in is symmetric: a workspace with the network off neither shares nor receives matches.
+3. Matching runs in trusted server code (reusing `scoreMatch`) when a job is saved/published and in the daily
+   cron (idempotent, so newly marked "can refer" people are found the next day). Limits live in
+   `src/lib/matching/config.ts` (`NETWORK_CONFIG`) and are mirrored by `public.network_limits()` for checks that
+   must hold in the database; a test keeps them equal.
+4. Hard filters for pool people: not do-not-contact, `can_refer`, network on and not suspended, workspace active,
+   min experience, and city compatibility for on-site/hybrid jobs (same rule as `candidate_passes_hard_filters`).
+5. Consent: when the sharing recruiter accepts, Vouch creates a random single-use link (only its SHA-256 hash is
+   stored) valid 7 days. The sharing recruiter sends the message through their own channel (copy), or by email
+   when outreach email is enabled, and only to the person's own address. The link page needs no login. "Yes"
+   stores an append-only `network_consents` row and reveals the profile immediately (status `revealed`). The
+   recruiter can never mark consent themselves. The page also offers "remove me from the network", which marks
+   every pool record with the same email/phone do-not-contact and adds the contact to the suppression list.
+6. A decline reason from the sharing recruiter is kept for that workspace only; the requester only sees "not
+   available". Expired/declined/cancelled matches can never be requested again for that job (unique job+person).
+7. Automatic pause: a recruiter whose last 30 days have at least 10 decided requests and over 80% declined or
+   reported cannot send new requests until an admin lifts it. Admins can suspend a workspace's network access,
+   which cancels its open matches.
+8. Emails: each workspace chooses instant, daily digest or off; emails go through the existing notification
+   queue and are only sent when an email provider is configured. In-app notices always.

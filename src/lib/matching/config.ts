@@ -46,3 +46,24 @@ export const NOTIFY_CONFIG = {
 export const SOURCED_JOB_CONFIG = {
   defaultExpiryDays: 30,
 } as const;
+
+/**
+ * Recruiter Network (D-044). Mirrored by public.network_limits() in the
+ * database for the checks that must hold there; a test keeps them equal.
+ */
+export const NETWORK_CONFIG = {
+  termsVersion: "v1",
+  /** Minimum match score (0-100) for a network match. */
+  matchThreshold: 70,
+  maxMatchesPerJob: 10,
+  maxMatchesPerCandidatePerWeek: 3,
+  requestsPerDay: 10,
+  /** Days the sharing recruiter has to accept or decline a request. */
+  decisionDays: 7,
+  /** Days the person's consent link stays valid. */
+  consentDays: 7,
+  /** Automatic pause: at least this many decided requests in 30 days ... */
+  pauseMinDecided: 10,
+  /** ... and more than this share declined or reported. */
+  pauseDeclineRatio: 0.8,
+} as const;

@@ -234,7 +234,7 @@ describe("processing, dedupe and privacy", () => {
     expect(sem.rows[0].headline ?? sem.rows[0].latest_title).toMatch(/social media/i);
   });
 
-  it("pools are private by default; other workspaces get anonymous cards only after opt-in", async () => {
+  it("pools are private: other workspaces never see them listed, even with the old share flag (D-044)", async () => {
     const globexJob = (
       await db.root<{ id: string }>(
         `insert into public.jobs(company_id, source_type, title, description_summary, status, expires_at, embedding)
@@ -244,19 +244,8 @@ describe("processing, dedupe and privacy", () => {
       )
     ).rows[0].id;
     expect((await db.as(IDS.gary)("select * from talent_pool_for_job($1)", [globexJob])).rows).toHaveLength(0);
-    await db.as(IDS.gary)("update companies set share_pool_anonymously = true where id = $1", [IDS.acme]); // not admin of Acme
-    expect((await db.as(IDS.gary)("select * from talent_pool_for_job($1)", [globexJob])).rows).toHaveLength(0);
     await db.as(IDS.rita)("update companies set share_pool_anonymously = true where id = $1", [IDS.acme]);
-    const cards = (await db.as(IDS.gary)("select * from talent_pool_for_job($1)", [globexJob])).rows;
-    expect(cards.length).toBeGreaterThan(0);
-    for (const c of cards)
-      expect(c).toMatchObject({
-        is_own: false,
-        full_name: null,
-        contact_email: null,
-        contact_phone: null,
-        status: null,
-      });
+    expect((await db.as(IDS.gary)("select * from talent_pool_for_job($1)", [globexJob])).rows).toHaveLength(0);
     const mine = (await db.as(IDS.rita)("select * from talent_pool_for_job($1)", [IDS.jobSocial])).rows;
     expect(mine[0].is_own).toBe(true);
     expect(mine[0].full_name).toBeTruthy();
