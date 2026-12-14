@@ -52,7 +52,9 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
             {requests!.map((j) => (
               <li key={j.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <p className="font-medium">{j.title}</p>
+                  <Link href={`/admin/jobs/${j.id}`} className="font-medium hover:underline">
+                    {j.title}
+                  </Link>
                   <p className="text-muted-foreground text-xs">
                     {j.source_company_name ?? "Hiring directly"} · {sourceLabel(j)} · apply by {j.apply_method} · from
                     workspace {(j.owner as unknown as { name: string } | null)?.name ?? "—"} · requested{" "}
@@ -81,7 +83,7 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
         {(jobs ?? []).map((j) => (
           <li key={j.id} className="flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
-              <Link href={`/jobs/${j.id}`} className="font-medium hover:underline">
+              <Link href={`/admin/jobs/${j.id}`} className="font-medium hover:underline">
                 {j.title}
               </Link>{" "}
               <JobSourceBadge job={j} /> <Badge>{j.status}</Badge>

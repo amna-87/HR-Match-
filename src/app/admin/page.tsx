@@ -461,7 +461,7 @@ export default async function AdminHome() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <Link
-                      href={`/jobs/${j.id}`}
+                      href={`/admin/jobs/${j.id}`}
                       prefetch={false}
                       className="block truncate text-sm font-medium hover:underline"
                     >
