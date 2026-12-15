@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FileInput } from "@/components/ui/file-input";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EXPERIENCE_LEVELS, SALARY_PERIODS } from "@/lib/jobs/details";
 
 type ExtractState = { parsed?: ParsedJob; error?: string };
 import type { ImageState } from "@/app/recruiter/jobs/image-actions";
@@ -36,6 +37,11 @@ function valuesFromForm(fd: FormData, prev: JobValues): JobValues {
     salary_min: num(fd, "salary_min"),
     salary_max: num(fd, "salary_max"),
     salary_currency: str("salary_currency"),
+    salary_period: str("salary_period") || null,
+    experience_level: str("experience_level") || null,
+    education: str("education") || null,
+    openings: num(fd, "openings"),
+    apply_deadline: str("apply_deadline") || null,
     expires_at: str("expires_at") || null,
     source_name: fd.has("source_name") ? str("source_name") : prev.source_name,
     source_url: fd.has("source_url") ? str("source_url") : prev.source_url,
@@ -63,6 +69,7 @@ function fromParsed(p: ParsedJob, prev: JobValues, sourced: boolean): JobValues 
     salary_min: p.salary_min,
     salary_max: p.salary_max,
     salary_currency: p.salary_currency,
+    salary_period: p.salary_period ?? prev.salary_period,
     ...(sourced
       ? {
           source_company_name: p.company_name || prev.source_company_name,
@@ -310,7 +317,50 @@ export function JobEditor({
                   id="salary_currency"
                   name="salary_currency"
                   maxLength={3}
+                  placeholder="PKR"
                   defaultValue={v.salary_currency ?? ""}
+                />
+              </Field>
+            </div>
+            <Field label="Salary is paid" htmlFor="salary_period" hint="Shown exactly as you enter it">
+              <Select id="salary_period" name="salary_period" defaultValue={v.salary_period ?? ""}>
+                <option value="">Not stated</option>
+                {SALARY_PERIODS.map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Experience level" htmlFor="experience_level">
+              <Select id="experience_level" name="experience_level" defaultValue={v.experience_level ?? ""}>
+                <option value="">Not stated</option>
+                {EXPERIENCE_LEVELS.map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Education (optional)" htmlFor="education">
+              <Input
+                id="education"
+                name="education"
+                maxLength={200}
+                placeholder="e.g. Bachelor's in Accounting"
+                defaultValue={v.education ?? ""}
+              />
+            </Field>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Openings" htmlFor="openings">
+                <Input id="openings" name="openings" type="number" min={1} max={999} defaultValue={v.openings ?? ""} />
+              </Field>
+              <Field label="Apply by" htmlFor="apply_deadline">
+                <Input
+                  id="apply_deadline"
+                  name="apply_deadline"
+                  type="date"
+                  defaultValue={v.apply_deadline ? v.apply_deadline.slice(0, 10) : ""}
                 />
               </Field>
             </div>

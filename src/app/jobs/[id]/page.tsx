@@ -13,7 +13,11 @@ import {
   MessageCircle,
   Phone,
   ExternalLink,
+  Wallet,
+  School,
+  Users,
 } from "lucide-react";
+import { formatSalary, jobDetailRows, type DetailFields } from "@/lib/jobs/details";
 import { getPool } from "@/lib/db";
 import { APPLY_LABEL, isPrivateContact, maskContact, maskContactsInText } from "@/lib/jobs/contact";
 import { newChallenge } from "@/lib/jobs/human-check";
@@ -34,7 +38,7 @@ import {
 } from "@/components/job-source";
 
 const JOB_PAGE_COLUMNS =
-  "id, company_id, source_type, origin, visibility, source_name, source_url, source_company_name, title, description_summary, required_skills, nice_skills, required_certifications, domains, min_exp, max_exp, location, work_mode, employment_type, salary_min, salary_max, salary_currency, apply_method, status, expires_at, published_at, public_number, company:companies!jobs_company_id_fkey(name, website)";
+  "id, company_id, source_type, origin, visibility, source_name, source_url, source_company_name, title, description_summary, required_skills, nice_skills, required_certifications, domains, min_exp, max_exp, location, work_mode, employment_type, salary_min, salary_max, salary_currency, salary_period, experience_level, education, openings, apply_deadline, apply_method, status, expires_at, published_at, public_number, company:companies!jobs_company_id_fkey(name, website)";
 import { firstParagraph, formatDate, timeAgo } from "@/lib/utils";
 import { jobPath, parseJobParam, siteUrl, slugify } from "@/lib/slug";
 import { jobPostingJsonLd, jsonLdString } from "@/lib/jobs/jsonld";
@@ -165,9 +169,7 @@ export default async function JobPage({
   const company = companyName ?? HIRING_DIRECTLY;
   const href = showContact ? applyHref(job.apply_method, priv.apply_target, job.title) : null;
   const sourced = job.source_type === "sourced";
-  const salary = job.salary_min
-    ? `${job.salary_currency ?? ""} ${job.salary_min.toLocaleString()}–${(job.salary_max ?? job.salary_min).toLocaleString()}`
-    : null;
+  const salary = formatSalary(job as unknown as DetailFields);
   const ApplyIcon =
     job.apply_method === "email"
       ? Mail
@@ -180,10 +182,18 @@ export default async function JobPage({
   const details: [React.ComponentType<{ className?: string }>, string, string | null][] = [
     [MapPin, "Location", job.location],
     [Briefcase, "Work type", `${workModeLabel(job.work_mode)} · ${employmentLabel(job.employment_type)}`],
-    [GraduationCap, "Experience", job.min_exp != null ? `${job.min_exp}+ years` : null],
     [Clock, "Posted", job.published_at ? timeAgo(job.published_at) : null],
     [CalendarClock, "Open until", job.expires_at ? formatDate(job.expires_at) : null],
   ];
+  // §3 (D-046): these rows always show; an empty field reads "Not stated" (never estimated).
+  const detailIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+    salary: Wallet,
+    experience: GraduationCap,
+    education: School,
+    openings: Users,
+    deadline: CalendarClock,
+  };
+  const statedRows = jobDetailRows(job as unknown as DetailFields);
 
   return (
     <article className="space-y-6">
@@ -381,6 +391,18 @@ export default async function JobPage({
                     </div>
                   </li>
                 ))}
+              {statedRows.map((r) => {
+                const Icon = detailIcons[r.key];
+                return (
+                  <li key={r.key} className="flex items-start gap-3">
+                    <Icon className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
+                    <div>
+                      <span className="text-muted-foreground block text-xs">{r.label}</span>
+                      <span className={r.stated ? "font-medium" : "text-muted-foreground italic"}>{r.value}</span>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </div>
           <div className="border-border bg-card space-y-3 rounded-2xl border p-5">

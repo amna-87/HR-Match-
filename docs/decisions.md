@@ -652,7 +652,7 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
 - §10 Feedback/analytics: `/admin/feedback` is interview feedback (a different thing); no site feedback box; no
   analytics.
 
-**Proposed decisions (to confirm with the owner):**
+**Decisions (confirmed by the owner 2026-12-15 for 1–4; 5–6 proposed):**
 1. Application statuses: extend the existing enum with `viewed` and `shortlisted` and add `closed_reason`; keep
    offer/hired. Candidates see Received → Viewed → Shortlisted → Interview → Offer → Hired / Closed (neutral reason).
 2. Badges: "Employer verified" only for companies verified by an admin or by a work email on the company's own

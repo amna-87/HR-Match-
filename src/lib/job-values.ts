@@ -15,6 +15,11 @@ export interface JobValues {
   salary_min: number | null;
   salary_max: number | null;
   salary_currency: string | null;
+  salary_period?: string | null;
+  experience_level?: string | null;
+  education?: string | null;
+  openings?: number | null;
+  apply_deadline?: string | null;
   expires_at: string | null;
   source_name?: string | null;
   source_url?: string | null;

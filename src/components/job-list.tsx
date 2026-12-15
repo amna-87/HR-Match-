@@ -1,13 +1,14 @@
 import { jobPath } from "@/lib/slug";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Clock, MapPin, SearchX } from "lucide-react";
+import { ArrowRight, Briefcase, Clock, MapPin, SearchX, Wallet } from "lucide-react";
+import { formatSalary } from "@/lib/jobs/details";
 import { Badge } from "@/components/ui/badge";
 import { CompanyAvatar } from "@/components/company-avatar";
 import { employmentLabel, workModeLabel } from "@/components/job-source";
 import { firstParagraph, timeAgo } from "@/lib/utils";
 
 export const PUBLIC_JOB_COLUMNS =
-  "id, title, location, work_mode, employment_type, published_at, source_type, source_name, source_company_name, description_summary, public_number, company:companies!jobs_company_id_fkey(name)";
+  "id, title, location, work_mode, employment_type, published_at, source_type, source_name, source_company_name, description_summary, public_number, salary_min, salary_max, salary_currency, salary_period, company:companies!jobs_company_id_fkey(name)";
 
 export type PublicJob = {
   id: string;
@@ -21,12 +22,24 @@ export type PublicJob = {
   source_company_name: string | null;
   description_summary: string;
   public_number?: number | null;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  salary_currency?: string | null;
+  salary_period?: string | null;
   company: unknown;
 };
 
 export function companyName(j: Pick<PublicJob, "company" | "source_company_name">) {
   return (j.company as { name: string } | null)?.name ?? j.source_company_name ?? null;
 }
+
+const salaryOf = (j: PublicJob) =>
+  formatSalary({
+    salary_min: j.salary_min ?? null,
+    salary_max: j.salary_max ?? null,
+    salary_currency: j.salary_currency ?? null,
+    salary_period: j.salary_period ?? null,
+  });
 
 /** Display rule (addendum 4): the company name when known, otherwise "Hiring directly". */
 export const HIRING_DIRECTLY = "Hiring directly";
@@ -81,6 +94,12 @@ export function JobList({ jobs, empty = "No open roles yet." }: { jobs: PublicJo
                 <span className="text-muted-foreground inline-flex max-w-full min-w-0 items-center gap-1">
                   <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   <span className="truncate">{j.location}</span>
+                </span>
+              )}
+              {salaryOf(j) && (
+                <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
+                  <Wallet className="h-3.5 w-3.5" aria-hidden />
+                  {salaryOf(j)}
                 </span>
               )}
               {j.published_at && (

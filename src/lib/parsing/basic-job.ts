@@ -105,6 +105,17 @@ function salaryFrom(text: string) {
   };
 }
 
+/** Pay period, only when the text says so (D-046: never assumed). */
+export function salaryPeriodFrom(text: string): "hour" | "month" | "year" | null {
+  if (/\b(?:per\s*hour|an\s*hour|hourly|\/\s*h(?:ou)?r)\b/i.test(text)) return "hour";
+  if (/\b(?:per\s*month|a\s*month|monthly|\/\s*(?:month|mo)\b|p\.?\s*m\.?(?=\s|$|[,;)]))/i.test(text)) return "month";
+  if (
+    /\b(?:per\s*(?:annum|year)|a\s*year|annual(?:ly)?|yearly|\/\s*(?:year|yr)\b|p\.?\s*a\.?(?=\s|$|[,;)]))/i.test(text)
+  )
+    return "year";
+  return null;
+}
+
 function experienceFrom(text: string): { min: number | null; max: number | null } {
   if (/\bfresh(?:ers?| graduates?)\b|\bno experience\b/i.test(text) && !/\d\s*(?:\+|years?|yrs)/i.test(text))
     return { min: 0, max: null };
@@ -266,13 +277,16 @@ export function basicParseJob(text: string): ParsedJob {
   const exp = experienceFrom(expField);
   const { min, max } = exp.min != null ? exp : experienceFrom(flat);
   const salaryField = labelled(lines, "salary")?.value ?? "";
-  const salary = salaryFrom(
-    salaryField ||
-      (flat.match(
+  const salaryMatch = salaryField
+    ? null
+    : flat.match(
         /(?:pkr|rs\.?|usd|\$|€|£|aed|sar|inr)\s*\d[\d,.]*\s*(?:[kKmM]\b)?(?:\s*(?:-|–|to)\s*(?:pkr|rs\.?|usd|\$|€|£)?\s*\d[\d,.]*\s*(?:[kKmM]\b)?)?/i,
-      )?.[0] ??
-        ""),
-  );
+      );
+  const salary = salaryFrom(salaryField || (salaryMatch?.[0] ?? ""));
+  // the words right after the amount ("… per month") give the period
+  const salaryContext =
+    salaryField ||
+    (salaryMatch ? flat.slice(salaryMatch.index ?? 0, (salaryMatch.index ?? 0) + salaryMatch[0].length + 30) : "");
 
   // ---- skills -------------------------------------------------------------
   const skills = new Set<string>();
@@ -339,6 +353,7 @@ export function basicParseJob(text: string): ParsedJob {
     salary_min: salary.salary_min,
     salary_max: salary.salary_max,
     salary_currency: salary.salary_currency,
+    salary_period: salary.salary_min != null ? salaryPeriodFrom(salaryContext) : null,
     apply_method,
     apply_target,
   } as ParsedJob);

@@ -81,7 +81,9 @@ const SCHEMA_CHECK = `
     ('000022_search_feeds', exists (select 1 from pg_constraint
        where conname = 'job_feeds_provider_check' and pg_get_constraintdef(oid) like '%remotive%')),
     ('000023_admin_dashboard', exists (select 1 from pg_proc where proname = 'admin_dashboard')),
-    ('000024_recruiter_network', to_regclass('public.network_matches') is not null)
+    ('000024_recruiter_network', to_regclass('public.network_matches') is not null),
+    ('000025_job_details', exists (select 1 from information_schema.columns
+                   where table_schema = 'public' and table_name = 'jobs' and column_name = 'salary_period'))
   ) as t(name, present)`;
 
 /** A short, non-secret category for setup troubleshooting (never the URL or password). */

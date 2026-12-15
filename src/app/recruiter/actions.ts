@@ -11,7 +11,7 @@ import { parseJobText } from "@/lib/parsing/job";
 import { basicParseJob } from "@/lib/parsing/basic-job";
 import { AiUnavailableError } from "@/lib/parsing/claude";
 import type { ParsedJob } from "@/lib/parsing/schemas";
-import { JobFormSchema } from "@/lib/job-schema";
+import { JobFormSchema, detailInputs, detailRow } from "@/lib/job-schema";
 import { findSimilarJobs, imageFields, insertSourcedJob, parseSourcedForm, sourcedRow } from "@/lib/jobs/sourced";
 import { audit } from "@/lib/server/context";
 import type { SaveState } from "@/lib/job-values";
@@ -157,6 +157,7 @@ function jobFromForm(formData: FormData) {
     salary_min: numOrNull(formData.get("salary_min")),
     salary_max: numOrNull(formData.get("salary_max")),
     salary_currency: String(formData.get("salary_currency") ?? ""),
+    ...detailInputs(formData),
     expires_at: String(formData.get("expires_at") ?? ""),
     source_name: String(formData.get("source_name") ?? ""),
     source_url: String(formData.get("source_url") ?? ""),
@@ -190,6 +191,7 @@ export async function saveJob(_prev: SaveState, formData: FormData): Promise<Sav
     salary_min: j.salary_min,
     salary_max: j.salary_max,
     salary_currency: j.salary_currency,
+    ...detailRow(j),
     expires_at: j.expires_at,
     apply_method: "platform" as const,
     apply_instructions: j.apply_instructions,

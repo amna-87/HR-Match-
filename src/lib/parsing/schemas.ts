@@ -54,6 +54,11 @@ export const ParsedJobSchema = z.object({
   salary_min: z.number().nullable(),
   salary_max: z.number().nullable(),
   salary_currency: z.string().describe("ISO 4217 code or empty string"),
+  salary_period: z
+    .enum(["hour", "month", "year"])
+    .nullable()
+    .optional()
+    .describe("Pay period only if the posting states it, else null"),
   apply_method: z.enum(["email", "phone", "link", "whatsapp", "unknown"]),
   apply_target: z.string().describe("Application email/phone/URL if stated, else empty string"),
 });
