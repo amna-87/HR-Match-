@@ -608,3 +608,12 @@ Choices (not fixed by the spec):
    which cancels its open matches.
 8. Emails: each workspace chooses instant, daily digest or off; emails go through the existing notification
    queue and are only sent when an email provider is configured. In-app notices always.
+
+## D-045 Breadcrumbs and page headers on every inner page (2026-12-15)
+
+Every inner page shows a breadcrumb trail (`src/components/breadcrumbs.tsx`) inside a shared branded header card
+(`PageHeader`, or the same card markup on job/detail pages). Roots are Home (public), Dashboard (candidate,
+recruiter) and Admin. Top-level dashboards and one-time token pages (/m, /stop, /unsubscribe, /consent) have no
+breadcrumbs: they are destinations, not places in a hierarchy, and token pages must not invite browsing away. On
+phones only the parent (with a back chevron) and the current page show, so trails never wrap. Public pages also emit
+BreadcrumbList JSON-LD for search engines. Breadcrumbs replace the old "All jobs" / "Back" links.
