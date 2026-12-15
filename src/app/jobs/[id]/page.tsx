@@ -16,7 +16,10 @@ import {
   Wallet,
   School,
   Users,
+  CheckCircle2,
+  ShieldAlert,
 } from "lucide-react";
+import { ReportJob } from "@/components/report-job";
 import { formatSalary, jobDetailRows, type DetailFields } from "@/lib/jobs/details";
 import { getPool } from "@/lib/db";
 import { APPLY_LABEL, isPrivateContact, maskContact, maskContactsInText } from "@/lib/jobs/contact";
@@ -38,7 +41,7 @@ import {
 } from "@/components/job-source";
 
 const JOB_PAGE_COLUMNS =
-  "id, company_id, source_type, origin, visibility, source_name, source_url, source_company_name, title, description_summary, required_skills, nice_skills, required_certifications, domains, min_exp, max_exp, location, work_mode, employment_type, salary_min, salary_max, salary_currency, salary_period, experience_level, education, openings, apply_deadline, apply_method, status, expires_at, published_at, public_number, company:companies!jobs_company_id_fkey(name, website)";
+  "id, company_id, source_type, origin, visibility, source_name, source_url, source_company_name, title, description_summary, required_skills, nice_skills, required_certifications, domains, min_exp, max_exp, location, work_mode, employment_type, salary_min, salary_max, salary_currency, salary_period, experience_level, education, openings, apply_deadline, apply_method, status, expires_at, published_at, last_confirmed_at, public_number, company:companies!jobs_company_id_fkey(name, website, verified_at)";
 import { firstParagraph, formatDate, timeAgo } from "@/lib/utils";
 import { jobPath, parseJobParam, siteUrl, slugify } from "@/lib/slug";
 import { jobPostingJsonLd, jsonLdString } from "@/lib/jobs/jsonld";
@@ -60,6 +63,12 @@ type JobRow = Record<string, unknown> & {
   source_type: "verified" | "sourced";
   company: unknown;
 };
+
+/** "Last checked" (§2): the last confirmation, or the posting date; stale after three weeks. */
+function lastChecked(d: string | null | undefined) {
+  if (!d) return null;
+  return Date.now() - new Date(d).getTime() > 21 * 86400_000 ? "More than 3 weeks ago" : timeAgo(d);
+}
 
 /** Live public job by its readable number (RLS: published, public, not expired). */
 async function loadLiveJob(n: number) {
@@ -183,6 +192,7 @@ export default async function JobPage({
     [MapPin, "Location", job.location],
     [Briefcase, "Work type", `${workModeLabel(job.work_mode)} · ${employmentLabel(job.employment_type)}`],
     [Clock, "Posted", job.published_at ? timeAgo(job.published_at) : null],
+    [CheckCircle2, "Last checked", lastChecked(job.last_confirmed_at ?? job.published_at)],
     [CalendarClock, "Open until", job.expires_at ? formatDate(job.expires_at) : null],
   ];
   // §3 (D-046): these rows always show; an empty field reads "Not stated" (never estimated).
@@ -221,7 +231,9 @@ export default async function JobPage({
         <CompanyAvatar name={companyName} size="lg" />
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <JobSourceBadge job={job} />
+            <JobSourceBadge
+              job={{ ...job, company_verified: !!(job.company as { verified_at?: string | null } | null)?.verified_at }}
+            />
             <Badge>{workModeLabel(job.work_mode)}</Badge>
             <Badge>{employmentLabel(job.employment_type)}</Badge>
           </div>
@@ -405,6 +417,13 @@ export default async function JobPage({
               })}
             </ul>
           </div>
+          <div className="flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-50">
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+            <p>
+              <strong>Never pay to apply.</strong> Real employers don&apos;t charge for applications, interviews or
+              training. If this job asks for money, report it.
+            </p>
+          </div>
           <div className="border-border bg-card space-y-3 rounded-2xl border p-5">
             <p className="text-sm font-semibold">Share this job</p>
             <ShareButtons url={url} title={job.title} location={job.location} />
@@ -414,6 +433,16 @@ export default async function JobPage({
               <input type="hidden" name="saved" value={String(saved)} />
               <button className={buttonClasses("ghost", "sm", "px-0")}>{saved ? "★ Saved" : "☆ Save this job"}</button>
             </form>
+            <div className="border-border space-y-2 border-t pt-3">
+              <Link
+                href={`${jobPath(job)}?report=filled#report`}
+                scroll={false}
+                className="text-muted-foreground hover:text-foreground block text-sm underline-offset-2 hover:underline"
+              >
+                Still hiring? Tell us if this job is filled
+              </Link>
+              <ReportJob jobId={job.id} open={Boolean(sp.report)} initialReason={sp.report} />
+            </div>
           </div>
           {!profile && (
             <div className="space-y-2 rounded-2xl border border-violet-200 bg-violet-50/60 p-5 dark:border-violet-900 dark:bg-violet-950/40">

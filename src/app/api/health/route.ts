@@ -84,7 +84,9 @@ const SCHEMA_CHECK = `
     ('000024_recruiter_network', to_regclass('public.network_matches') is not null),
     ('000025_job_details', exists (select 1 from information_schema.columns
                    where table_schema = 'public' and table_name = 'jobs' and column_name = 'salary_period')),
-    ('000026_analytics', to_regclass('public.analytics_daily') is not null)
+    ('000026_analytics', to_regclass('public.analytics_daily') is not null),
+    ('000027_trust', to_regclass('public.job_reports') is not null),
+    ('000028_email_log', to_regclass('public.email_log') is not null)
   ) as t(name, present)`;
 
 /** A short, non-secret category for setup troubleshooting (never the URL or password). */

@@ -54,7 +54,7 @@ async function recipientsWithPendingMatches(db: Queryable, threshold: number): P
        and exists (
          select 1 from public.matches m join public.jobs j on j.id = m.job_id
          where m.candidate_id = c.id and m.status = 'suggested' and m.score >= $1
-           and j.status = 'published' and (j.expires_at is null or j.expires_at > now()))`,
+           and j.status = 'published' and j.hidden_at is null and (j.expires_at is null or j.expires_at > now()))`,
     [threshold],
   );
   return r.rows;
@@ -96,7 +96,7 @@ export async function runNotifier(deps: NotifierDeps): Promise<NotifierResult> {
     const pending = await deps.db.query<{ id: string; title: string }>(
       `select m.id, j.title from public.matches m join public.jobs j on j.id = m.job_id
        where m.candidate_id = $1 and m.status = 'suggested' and m.score >= $2
-         and j.status = 'published' and (j.expires_at is null or j.expires_at > now())
+         and j.status = 'published' and j.hidden_at is null and (j.expires_at is null or j.expires_at > now())
        order by m.score desc limit $3`,
       [rc.candidate_id, MATCHING_CONFIG.threshold, NOTIFY_CONFIG.maxMatchesPerEmail],
     );

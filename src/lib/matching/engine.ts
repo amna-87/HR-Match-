@@ -298,7 +298,7 @@ export async function matchCandidate(deps: EngineDeps, candidateId: string): Pro
 /** Process everything flagged needs_matching (cron / after writes). */
 export async function runPendingMatching(deps: EngineDeps, limit = 50) {
   const jobs = await deps.db.query<{ id: string }>(
-    "select id from public.jobs where needs_matching and status = 'published' and visibility = 'public' order by updated_at limit $1",
+    "select id from public.jobs where needs_matching and status = 'published' and visibility = 'public' and hidden_at is null order by updated_at limit $1",
     [limit],
   );
   let jobMatches = 0;

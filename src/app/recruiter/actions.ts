@@ -337,3 +337,20 @@ export async function requestPublicBoard(formData: FormData) {
   if (error) go(`/recruiter/jobs/${id}`, "error", error.message);
   go(`/recruiter/jobs/${id}`, "ok", "Requested. A Vouch admin will review it for the public job board.");
 }
+
+/** §2: verify the company when the signed-in admin's confirmed email is on its website's domain. */
+export async function verifyCompanyByDomain(formData: FormData) {
+  const { supabase, company } = await requireRecruiter();
+  const id = String(formData.get("company_id") ?? "");
+  if (!company || company.id !== id) go("/recruiter/company", "error", "Workspace not found.");
+  const { data, error } = await supabase.rpc("verify_company_by_domain", { p_company_id: id });
+  if (error) go("/recruiter/company", "error", error.message);
+  if (!data)
+    go(
+      "/recruiter/company",
+      "error",
+      "Your email isn't on your website's domain yet. Add your company website above, sign in with your work email, or ask Vouch to verify you.",
+    );
+  revalidatePath("/jobs");
+  go("/recruiter/company", "ok", "Verified. Your jobs now show “Employer verified”.");
+}

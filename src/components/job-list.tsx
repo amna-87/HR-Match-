@@ -1,15 +1,15 @@
 import { jobPath, siteUrl } from "@/lib/slug";
 import Link from "next/link";
-import { Briefcase, Clock, MapPin, MessageCircle, SearchX, Wallet } from "lucide-react";
+import { Briefcase, CheckCircle2, Clock, MapPin, MessageCircle, SearchX, Wallet } from "lucide-react";
+import { JobSourceBadge } from "@/components/job-source";
 import { whatsappShareHref } from "@/lib/jobs/share";
 import { formatSalary } from "@/lib/jobs/details";
-import { Badge } from "@/components/ui/badge";
 import { CompanyAvatar } from "@/components/company-avatar";
 import { employmentLabel, workModeLabel } from "@/components/job-source";
 import { firstParagraph, timeAgo } from "@/lib/utils";
 
 export const PUBLIC_JOB_COLUMNS =
-  "id, title, location, work_mode, employment_type, published_at, source_type, source_name, source_company_name, description_summary, public_number, salary_min, salary_max, salary_currency, salary_period, company:companies!jobs_company_id_fkey(name)";
+  "id, title, location, work_mode, employment_type, published_at, source_type, source_name, source_company_name, description_summary, public_number, salary_min, salary_max, salary_currency, salary_period, origin, last_confirmed_at, company:companies!jobs_company_id_fkey(name, verified_at)";
 
 export type PublicJob = {
   id: string;
@@ -27,6 +27,8 @@ export type PublicJob = {
   salary_max?: number | null;
   salary_currency?: string | null;
   salary_period?: string | null;
+  origin?: string | null;
+  last_confirmed_at?: string | null;
   company: unknown;
 };
 
@@ -76,11 +78,11 @@ export function JobList({ jobs, empty = "No open roles yet." }: { jobs: PublicJo
                 </h3>
                 <p className="text-muted-foreground mt-0.5 truncate text-sm">{company ?? HIRING_DIRECTLY}</p>
               </div>
-              {j.source_type === "sourced" ? (
-                <Badge tone="sourced">Sourced listing</Badge>
-              ) : (
-                <Badge tone="success">Employer</Badge>
-              )}
+              <span className="shrink-0">
+                <JobSourceBadge
+                  job={{ ...j, company_verified: !!(j.company as { verified_at?: string | null } | null)?.verified_at }}
+                />
+              </span>
             </div>
             <p className="text-muted-foreground line-clamp-2 text-sm [overflow-wrap:anywhere]">
               {firstParagraph(j.description_summary)}
@@ -106,7 +108,13 @@ export function JobList({ jobs, empty = "No open roles yet." }: { jobs: PublicJo
               {j.published_at && (
                 <span className="text-muted-foreground inline-flex items-center gap-1">
                   <Clock className="h-3.5 w-3.5" aria-hidden />
-                  {timeAgo(j.published_at)}
+                  Posted {timeAgo(j.published_at)}
+                </span>
+              )}
+              {j.last_confirmed_at && (
+                <span className="text-muted-foreground inline-flex items-center gap-1">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                  Checked {timeAgo(j.last_confirmed_at)}
                 </span>
               )}
               <a

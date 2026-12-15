@@ -664,3 +664,32 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
    Refund wording is a placeholder marked DRAFT until the owner supplies it.
 5. Resume report: rule-based checks work without an API key; the AI tips switch on when ANTHROPIC_API_KEY is set.
 6. WhatsApp intake: not built (needs WhatsApp Business setup and costs). A public email intake comes after the form.
+
+## D-047 Trust labels, reports, scam holds and still-hiring (feature pack §2) (2026-12-15)
+
+- **Badges are derived, not stored** (`trustBadge()` in `src/lib/jobs/source-rules.ts`), so a badge can never drift from
+  the job's real source. The pack's `badge_type` column is therefore not added. Labels: Employer verified (company
+  verified by an admin, or by a confirmed sign-in email on the company website's own domain — free-mail domains never
+  count), Posted by employer (not verified yet), Company career page (feeds from a company's own ATS board), **Job
+  board listing** (aggregator feeds — added because "Source not specified" would be untrue for them), Submitted by
+  community, Sourced listing (source named), Source not specified.
+- **Reports:** one tap, no login. We keep only hashes: the reporter (account id if signed in, otherwise a random
+  device cookie) and the network (IP hash). A job is hidden when **3 different reporters on 3 different networks**
+  report it within 7 days, so one person with several devices on one connection can't hide a job alone. Rate limit:
+  10 reports a day per reporter and per network. Hidden jobs leave every public surface (RLS policy, sitemap, share
+  image, reveal, matching, notifications); the job's own workspace sees a "hidden while we review it" notice.
+  Admin restore dismisses the open reports (they don't count again); remove sets status `removed`.
+- **Scam screening** runs as a database trigger on every write path (forms, paste, CSV, feeds, email intake): text
+  that asks applicants to pay (registration/processing fee, deposit, "send money", "buy a kit"…) is held for an admin.
+  False positives ("no registration fee") are held too and restored by an admin — the safer side. After a restore the
+  check runs again only if the text changes.
+- **30-day expiry now applies to employer-posted jobs too** (the pack calls it the existing rule). Already-open
+  employer jobs got a fresh 30 days at migration time, so nothing expired at once.
+- **Still hiring?** 21 days after posting or the last confirmation, the poster gets one email (logged, suppression
+  respected) with a link to a page where a button press answers Yes (30 more days, "last checked" updates) or Closed.
+  The email link itself changes nothing, so link scanners can't close jobs. Last checked older than 3 weeks reads
+  "More than 3 weeks ago". Jobs added by Vouch admins or feeds have no poster to ask; they keep the 30-day expiry.
+- **Emails (§9 foundation):** `src/lib/email/messages.ts` holds the templates; `sendLogged()` checks the suppression
+  list (except essential emails), adds RFC 8058 one-click unsubscribe headers, and writes `email_log` (template,
+  recipient hash, outcome — never the body). A signed "stop these emails" link adds the address hash to the global
+  suppression list.

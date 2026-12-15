@@ -15,7 +15,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new NextResponse("Not found", { status: 404 });
   const r = await getPool().query<{ image_path: string | null; image_public: boolean; live: boolean }>(
     `select image_path, image_public,
-            (visibility = 'public' and status = 'published' and (expires_at is null or expires_at > now())) live
+            (visibility = 'public' and status = 'published' and hidden_at is null and (expires_at is null or expires_at > now())) live
      from public.jobs where id = $1`,
     [id],
   );

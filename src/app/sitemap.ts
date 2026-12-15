@@ -32,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       await getPool().query(
         `select j.title, j.location, j.public_number, j.domains, j.updated_at, co.name company
          from public.jobs j left join public.companies co on co.id = j.company_id and co.kind = 'company'
-         where j.status = 'published' and j.visibility = 'public' and (j.expires_at is null or j.expires_at > now())
+         where j.status = 'published' and j.visibility = 'public' and j.hidden_at is null and (j.expires_at is null or j.expires_at > now())
          order by j.published_at desc limit 45000`,
       )
     ).rows;

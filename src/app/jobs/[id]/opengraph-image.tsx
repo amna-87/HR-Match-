@@ -17,7 +17,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
       .query<{ title: string; location: string | null; company: string | null; work_mode: string }>(
         `select j.title, j.location, j.work_mode, coalesce(co.name, j.source_company_name) company
          from public.jobs j left join public.companies co on co.id = j.company_id and co.kind = 'company'
-         where j.public_number = $1 and j.visibility = 'public' and j.status = 'published'`,
+         where j.public_number = $1 and j.visibility = 'public' and j.status = 'published' and j.hidden_at is null`,
         [p.n],
       )
       .catch(() => ({ rows: [] as never[] }));

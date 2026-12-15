@@ -26,7 +26,7 @@ async function findCompany(slug: string): Promise<Co | null> {
      union all
      select null, j.source_company_name, null, null, null from public.jobs j
      where j.source_company_name is not null and public.slugify(j.source_company_name) = $1
-       and j.visibility = 'public' and j.status = 'published'
+       and j.visibility = 'public' and j.status = 'published' and j.hidden_at is null
      limit 1`,
     [slug],
   );

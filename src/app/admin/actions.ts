@@ -117,3 +117,34 @@ export async function readFeedback(formData: FormData) {
   const reason = String(formData.get("reason") ?? "");
   redirect(`/admin/feedback?id=${encodeURIComponent(id)}&reason=${encodeURIComponent(reason)}`);
 }
+
+/** Review a job hidden by reports or the scam check (§2): restore it or remove it. */
+export async function reviewHiddenJob(formData: FormData) {
+  const { supabase } = await requireRole("admin");
+  const id = String(formData.get("id") ?? "");
+  const action = formData.get("action") === "remove" ? "remove" : "restore";
+  const reason =
+    sanitizeText(String(formData.get("reason") ?? ""), 300) ||
+    (action === "restore" ? "Checked, looks fine" : "Breaks the rules");
+  const { error } = await supabase.rpc("admin_review_job", { p_job_id: id, p_action: action, p_reason: reason });
+  if (error) go("/admin/jobs", "error", error.message);
+  if (action === "restore") scheduleJobMatching(id);
+  revalidatePath("/jobs");
+  go("/admin/jobs", "ok", action === "restore" ? "Job is back on the board." : "Job removed.");
+}
+
+/** Mark a company as verified (or not) by hand (§2). */
+export async function setCompanyVerified(formData: FormData) {
+  const { supabase } = await requireRole("admin");
+  const id = String(formData.get("company_id") ?? "");
+  const verified = formData.get("verified") === "true";
+  const back = String(formData.get("back") ?? "/admin/users");
+  const reason = sanitizeText(String(formData.get("reason") ?? ""), 300);
+  const { error } = await supabase.rpc("admin_set_company_verified", {
+    p_company_id: id,
+    p_verified: verified,
+    p_reason: reason || (verified ? "Checked by an admin" : "Verification withdrawn"),
+  });
+  if (error) go(back, "error", error.message);
+  go(back, "ok", verified ? "Company verified." : "Verification removed.");
+}

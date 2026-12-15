@@ -17,6 +17,7 @@ export const RATE_LIMITS = {
   feedRun: { limit: 20, windowSeconds: 3600 }, // manual feed connects / fetches
   intro: { limit: 30, windowSeconds: 86400 }, // network introduction requests per recruiter per day
   inbound: { limit: 200, windowSeconds: 86400 }, // forwarded job emails per workspace per day
+  report: { limit: 10, windowSeconds: 86400 }, // job reports per device and per network per day (§2)
 } as const;
 
 export type RateLimitName = keyof typeof RATE_LIMITS;

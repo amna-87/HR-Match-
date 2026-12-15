@@ -6,7 +6,33 @@ export type JobLike = {
   source_url?: string | null;
   source_company_name?: string | null;
   origin?: string | null;
+  /** the employer's company is verified (admin, or a work email on its own domain) */
+  company_verified?: boolean | null;
 };
+
+export type TrustBadge =
+  "employer_verified" | "employer" | "career_page" | "job_board" | "community" | "sourced" | "not_specified";
+
+export const TRUST_BADGE_LABEL: Record<TrustBadge, string> = {
+  employer_verified: "Employer verified",
+  employer: "Posted by employer",
+  career_page: "Company career page",
+  job_board: "Job board listing",
+  community: "Submitted by community",
+  sourced: "Sourced listing",
+  not_specified: "Source not specified",
+};
+
+/**
+ * The trust badge (feature pack §2, D-047), derived from the job's real source every time so it
+ * can never drift: "Employer verified" only for verified companies; never implies more than we know.
+ */
+export function trustBadge(job: JobLike): TrustBadge {
+  if (job.source_type !== "sourced") return job.company_verified ? "employer_verified" : "employer";
+  if (job.origin === "community") return "community";
+  if (job.origin === "api_feed") return job.source_name?.endsWith(" careers page") ? "career_page" : "job_board";
+  return job.source_name || job.source_url ? "sourced" : "not_specified";
+}
 
 /** The on-screen source label (addendum 4): "From X careers page", "Sourced from X" or "Source: not specified". */
 export function sourceLabel(job: JobLike): string {

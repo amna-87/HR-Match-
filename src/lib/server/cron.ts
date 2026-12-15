@@ -7,6 +7,7 @@ import { processPoolQueue, type PoolProcessDeps } from "@/lib/pool/process";
 import { syncDueFeeds, type SyncDeps } from "@/lib/connectors/sync";
 import { runNetworkMatching } from "@/lib/network/match";
 import { deliverNetworkEmails } from "@/lib/network/email";
+import { runStillHiring } from "@/lib/jobs/still-hiring";
 
 /** One scheduled tick: expire stale items, catch up on matching, then notify. */
 export async function runScheduledTick(
@@ -26,5 +27,6 @@ export async function runScheduledTick(
     instant: await deliverNetworkEmails({ db, sender }, { digest: false }),
     digest: await deliverNetworkEmails({ db, sender }, { digest: true }),
   };
-  return { poolQueue, feedSync, expiry, matching, notify, network, networkEmails };
+  const stillHiring = await runStillHiring({ db, sender });
+  return { poolQueue, feedSync, expiry, matching, notify, network, networkEmails, stillHiring };
 }

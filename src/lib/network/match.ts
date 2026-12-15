@@ -24,7 +24,7 @@ export interface NetworkRunResult {
 type CandRow = PoolPersonForSummary & { id: string; workspace_id: string; similarity: number };
 
 const ELIGIBLE_JOB = `
-  j.status = 'published' and (j.expires_at is null or j.expires_at > now())
+  j.status = 'published' and j.hidden_at is null and (j.expires_at is null or j.expires_at > now())
   and public.network_active(coalesce(j.owner_workspace_id, j.company_id))`;
 
 /** Match one job (if eligible) against other workspaces' "can refer" people. */
