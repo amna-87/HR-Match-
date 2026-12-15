@@ -4,6 +4,7 @@ import { getPool } from "@/lib/db";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { requestMeta } from "@/lib/server/context";
 import { checkAnswer } from "@/lib/jobs/human-check";
+import { track } from "@/lib/analytics";
 
 export type RevealResult = { target?: string; instructions?: string | null; error?: string };
 
@@ -24,5 +25,7 @@ export async function revealJobContact(jobId: string, token?: string, answer?: s
     [jobId],
   );
   if (!r.rows[0]?.apply_target) return { error: "This job is no longer open." };
+  await track("reveal"); // count only (§4): nothing about the viewer is stored
+
   return { target: r.rows[0].apply_target, instructions: r.rows[0].apply_instructions };
 }

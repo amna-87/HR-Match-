@@ -50,7 +50,9 @@ export function maskContactsInText(text: string): string {
 
 export function whatsappHref(target: string, title?: string): string {
   const digits = target.replace(/\D/g, "");
-  const text = title ? `?text=${encodeURIComponent(`Hi, I'm interested in the ${title} job I saw on Vouch.`)}` : "";
+  const text = title
+    ? `?text=${encodeURIComponent(`Hello, I saw this job on Vouch: ${title}. I'd like to apply.`)}`
+    : "";
   return `https://wa.me/${digits}${text}`;
 }
 

@@ -1,6 +1,7 @@
-import { jobPath } from "@/lib/slug";
+import { jobPath, siteUrl } from "@/lib/slug";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Clock, MapPin, SearchX, Wallet } from "lucide-react";
+import { Briefcase, Clock, MapPin, MessageCircle, SearchX, Wallet } from "lucide-react";
+import { whatsappShareHref } from "@/lib/jobs/share";
 import { formatSalary } from "@/lib/jobs/details";
 import { Badge } from "@/components/ui/badge";
 import { CompanyAvatar } from "@/components/company-avatar";
@@ -108,10 +109,16 @@ export function JobList({ jobs, empty = "No open roles yet." }: { jobs: PublicJo
                   {timeAgo(j.published_at)}
                 </span>
               )}
-              <ArrowRight
-                className="text-primary ml-auto h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100"
-                aria-hidden
-              />
+              <a
+                href={whatsappShareHref(j.title, j.location, `${siteUrl()}${jobPath(j)}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Share ${j.title} on WhatsApp`}
+                title="Share on WhatsApp"
+                className="text-muted-foreground relative z-10 ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+              </a>
             </div>
           </li>
         );

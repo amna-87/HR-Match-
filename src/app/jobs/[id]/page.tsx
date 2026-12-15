@@ -407,7 +407,7 @@ export default async function JobPage({
           </div>
           <div className="border-border bg-card space-y-3 rounded-2xl border p-5">
             <p className="text-sm font-semibold">Share this job</p>
-            <ShareButtons url={url} title={job.title} />
+            <ShareButtons url={url} title={job.title} location={job.location} />
             <form action={toggleSaveJob}>
               <input type="hidden" name="job_id" value={job.id} />
               <input type="hidden" name="path" value={jobPath(job)} />
