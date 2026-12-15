@@ -617,3 +617,50 @@ recruiter) and Admin. Top-level dashboards and one-time token pages (/m, /stop, 
 breadcrumbs: they are destinations, not places in a hierarchy, and token pages must not invite browsing away. On
 phones only the parent (with a back chevron) and the current page show, so trails never wrap. Public pages also emit
 BreadcrumbList JSON-LD for search engines. Breadcrumbs replace the old "All jobs" / "Back" links.
+
+## D-046 Trust & Growth feature pack — audit and gap list (2026-12-15)
+
+Spec: `docs/feature-pack-trust-and-growth.md`. Built on branch `feature/trust-growth`, one item at a time.
+
+**Already in place (reuse):** salary min/max/currency, job type, work mode, posted-date filter; WhatsApp share button
+(copy/WhatsApp/LinkedIn); WhatsApp apply method with the number behind a reveal + human check, rate-limited per IP;
+30-day auto-expiry and a "Still open?" one-click confirm (`last_confirmed_at`) for jobs from other sources;
+takedown requests; duplicate detection; the paste-a-job parser; email-forward job intake for recruiters
+(`job_inboxes`); `application_stage_history`; matched/missing skills on match cards; suppression list and
+unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY in production).
+
+**Gaps by section:**
+- §3 Details: no salary period, experience level, education, number of openings, application deadline; empty rows
+  are hidden instead of "Not stated"; no salary or experience-level search filter.
+- §4 WhatsApp: share exists; reveal clicks are rate-limited but not counted; pre-filled apply message to check.
+- §2 Trust: badges today are "Posted by employer" / "Sourced listing"; no company verification, so nothing can honestly
+  say "Employer verified" yet. No report button, `job_reports`, auto-hide or admin review queue. "Still open?" covers
+  only jobs from other sources, not employer-posted jobs; no 21-day email to the poster. No scam screening or "Never
+  pay to apply" tip. "Last checked" and "Posted" dates are not shown together on every card.
+- §1 Status: stages are new/reviewed/interview/offer/hired/rejected/redirected; no `viewed` set on open, no
+  `shortlisted`, no closed reason, no candidate timeline, no 7-day recruiter nudge or 21-day candidate prompt, no
+  response-rate badge, no private self-tracking for external applications.
+- §9 Emails: only match digest, consent, invitations, redistribution and network emails exist. Missing: welcome
+  (both roles), application received, status update, recruiter reminder/digest, still hiring, submission
+  received/approved/removed, report/takedown acknowledgement, resume report ready, consultation. No `email_log`, no
+  plain-text versions.
+- §5 Submit a job: no public form, `job_submissions`, first-3-in-review rule, "Submitted by community" badge or
+  right-to-share checkbox. Email intake exists only for recruiter workspaces; no public intake address.
+- §6 Match explanation: matched/missing shows on match cards, not on the public job page for a logged-in candidate.
+- §7 Resume health report: does not exist.
+- §8 Consultation: does not exist.
+- §10 Feedback/analytics: `/admin/feedback` is interview feedback (a different thing); no site feedback box; no
+  analytics.
+
+**Proposed decisions (to confirm with the owner):**
+1. Application statuses: extend the existing enum with `viewed` and `shortlisted` and add `closed_reason`; keep
+   offer/hired. Candidates see Received → Viewed → Shortlisted → Interview → Offer → Hired / Closed (neutral reason).
+2. Badges: "Employer verified" only for companies verified by an admin or by a work email on the company's own
+   domain. Other employer posts say "Posted by employer". Feeds from a company's own careers page say "Company career
+   page"; community submissions say "Submitted by community"; everything else says "Source not specified".
+3. Analytics: first-party aggregate event counts stored in our own database (no cookies, no third party, no
+   personal data), shown as 30-day trends in admin. Vercel Analytics can be added later.
+4. Consultation: prices are editable in admin settings and default to "Price on request"; payment stays manual.
+   Refund wording is a placeholder marked DRAFT until the owner supplies it.
+5. Resume report: rule-based checks work without an API key; the AI tips switch on when ANTHROPIC_API_KEY is set.
+6. WhatsApp intake: not built (needs WhatsApp Business setup and costs). A public email intake comes after the form.
