@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import Link from "next/link";
 import { CalendarClock, Globe, Lock } from "lucide-react";
 import { confirmJobOpen, extractJob, requestPublicBoard, saveWorkspaceJob, setJobStatus } from "../../actions";
@@ -38,39 +39,42 @@ export function SourcedJobView({
   return (
     <div className="space-y-8">
       <Flash searchParams={sp} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">
-            {job.title} <Badge tone={job.status === "published" ? "success" : "muted"}>{job.status}</Badge>
-          </h1>
-          <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
-            <Badge tone="sourced">{sourceLabel(job)}</Badge>
-            {job.visibility === "public" ? (
-              <span className="inline-flex items-center gap-1">
-                <Globe className="h-4 w-4" aria-hidden /> On the public job board
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1">
-                <Lock className="h-4 w-4" aria-hidden /> Only your workspace sees this job
-              </span>
-            )}
-          </p>
+      <header className="hero-glow border-border bg-card relative space-y-4 overflow-hidden rounded-3xl border px-5 py-6 shadow-(--shadow-card) sm:px-8 sm:py-8">
+        <Breadcrumbs items={[{ label: "Dashboard", href: "/recruiter" }, { label: job.title }]} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">
+              {job.title} <Badge tone={job.status === "published" ? "success" : "muted"}>{job.status}</Badge>
+            </h1>
+            <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
+              <Badge tone="sourced">{sourceLabel(job)}</Badge>
+              {job.visibility === "public" ? (
+                <span className="inline-flex items-center gap-1">
+                  <Globe className="h-4 w-4" aria-hidden /> On the public job board
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <Lock className="h-4 w-4" aria-hidden /> Only your workspace sees this job
+                </span>
+              )}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {job.status !== "removed" &&
+              (["published", "paused", "closed"] as const)
+                .filter((s) => s !== job.status)
+                .map((s) => (
+                  <form key={s} action={setJobStatus}>
+                    <input type="hidden" name="id" value={job.id} />
+                    <input type="hidden" name="status" value={s} />
+                    <Button size="sm" variant={s === "published" ? "default" : "outline"}>
+                      {s === "published" ? "Open" : s === "paused" ? "Pause" : "Close"}
+                    </Button>
+                  </form>
+                ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {job.status !== "removed" &&
-            (["published", "paused", "closed"] as const)
-              .filter((s) => s !== job.status)
-              .map((s) => (
-                <form key={s} action={setJobStatus}>
-                  <input type="hidden" name="id" value={job.id} />
-                  <input type="hidden" name="status" value={s} />
-                  <Button size="sm" variant={s === "published" ? "default" : "outline"}>
-                    {s === "published" ? "Open" : s === "paused" ? "Pause" : "Close"}
-                  </Button>
-                </form>
-              ))}
-        </div>
-      </div>
+      </header>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card>

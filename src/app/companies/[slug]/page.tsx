@@ -1,6 +1,6 @@
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { Globe } from "lucide-react";
 import { getPool } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
@@ -63,10 +63,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const jobs = (data ?? []) as PublicJob[];
   return (
     <div className="space-y-6">
-      <Link href="/jobs" className="text-muted-foreground text-sm underline">
-        All jobs
-      </Link>
-      <header className="border-border bg-card flex flex-wrap items-center gap-5 rounded-3xl border p-6 sm:p-8">
+      <Breadcrumbs jsonLd items={[{ label: "Home", href: "/" }, { label: "Jobs", href: "/jobs" }, { label: c.name }]} />
+      <header className="hero-glow border-border bg-card flex flex-wrap items-center gap-5 rounded-3xl border p-6 shadow-(--shadow-card) sm:p-8">
         <CompanyAvatar name={c.name} size="lg" />
         <div className="space-y-1">
           <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">{c.name}</h1>

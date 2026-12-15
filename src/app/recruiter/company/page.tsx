@@ -1,3 +1,4 @@
+import { Building2 } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { redirect } from "next/navigation";
@@ -45,7 +46,12 @@ export default async function CompanyPage({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-6">
       <Flash searchParams={await searchParams} />
-      <PageHeader title="Workspace settings" description="Your company details, network sharing, plan and team." />
+      <PageHeader
+        crumbs={[{ label: "Dashboard", href: "/recruiter" }, { label: "Workspace settings" }]}
+        icon={Building2}
+        title="Workspace settings"
+        description="Your company details, network sharing, plan and team."
+      />
       <Card>
         <CardHeader>
           <CardTitle>Workspace</CardTitle>

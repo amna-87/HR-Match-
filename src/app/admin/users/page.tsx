@@ -1,3 +1,4 @@
+import { Users } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { setUserStatus } from "../actions";
@@ -25,7 +26,12 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-6">
       <Flash searchParams={sp} />
-      <PageHeader eyebrow="Admin" title="Users" description="Find accounts by email, change roles and suspend abuse." />
+      <PageHeader
+        crumbs={[{ label: "Admin", href: "/admin" }, { label: "Users" }]}
+        icon={Users}
+        title="Users"
+        description="Find accounts by email, change roles and suspend abuse."
+      />
       <form className="flex w-full max-w-md gap-2" method="get">
         <label htmlFor="q" className="sr-only">
           Search by email

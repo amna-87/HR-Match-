@@ -1,3 +1,4 @@
+import { ScrollText } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { requireRole } from "@/lib/auth/session";
 import { readFeedback } from "../actions";
@@ -17,7 +18,8 @@ export default async function AdminAudit({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Admin"
+        crumbs={[{ label: "Admin", href: "/admin" }, { label: "Audit log" }]}
+        icon={ScrollText}
         title="Audit log"
         description="Consent, access and moderation events, newest first."
       />

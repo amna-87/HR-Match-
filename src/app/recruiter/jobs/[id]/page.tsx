@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRecruiter } from "@/lib/auth/session";
@@ -76,25 +77,28 @@ export default async function RecruiterJobPage({
   return (
     <div className="space-y-8">
       <Flash searchParams={sp} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">
-          {job.title} <Badge tone={job.status === "published" ? "success" : "muted"}>{job.status}</Badge>
-        </h1>
-        <div className="flex flex-wrap gap-2">
-          {job.status !== "removed" &&
-            (["published", "paused", "closed"] as const)
-              .filter((s) => s !== job.status)
-              .map((s) => (
-                <form key={s} action={setJobStatus}>
-                  <input type="hidden" name="id" value={job.id} />
-                  <input type="hidden" name="status" value={s} />
-                  <Button size="sm" variant={s === "published" ? "default" : "outline"}>
-                    {s === "published" ? "Publish" : s === "paused" ? "Pause" : "Close"}
-                  </Button>
-                </form>
-              ))}
+      <header className="hero-glow border-border bg-card relative space-y-4 overflow-hidden rounded-3xl border px-5 py-6 shadow-(--shadow-card) sm:px-8 sm:py-8">
+        <Breadcrumbs items={[{ label: "Dashboard", href: "/recruiter" }, { label: job.title }]} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">
+            {job.title} <Badge tone={job.status === "published" ? "success" : "muted"}>{job.status}</Badge>
+          </h1>
+          <div className="flex flex-wrap gap-2">
+            {job.status !== "removed" &&
+              (["published", "paused", "closed"] as const)
+                .filter((s) => s !== job.status)
+                .map((s) => (
+                  <form key={s} action={setJobStatus}>
+                    <input type="hidden" name="id" value={job.id} />
+                    <input type="hidden" name="status" value={s} />
+                    <Button size="sm" variant={s === "published" ? "default" : "outline"}>
+                      {s === "published" ? "Publish" : s === "paused" ? "Pause" : "Close"}
+                    </Button>
+                  </form>
+                ))}
+          </div>
         </div>
-      </div>
+      </header>
 
       <PoolMatches supabase={supabase} jobId={id} />
 

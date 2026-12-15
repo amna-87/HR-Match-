@@ -1,4 +1,4 @@
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, MessageSquareLock } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
@@ -53,7 +53,8 @@ export default async function AdminFeedback({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Admin"
+        crumbs={[{ label: "Admin", href: "/admin" }, { label: "Read feedback" }]}
+        icon={MessageSquareLock}
         title="Read recruiter feedback"
         description="Recruiter feedback and private notes are internal. Reading one needs a reason, and every read is written to the audit log."
       />

@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { notFound } from "next/navigation";
 import { requireRecruiter } from "@/lib/auth/session";
 import { changeStage, submitFeedback } from "../../actions";
@@ -61,6 +62,13 @@ export default async function ApplicationPage({
   return (
     <div className="space-y-6">
       <Flash searchParams={await searchParams} />
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", href: "/recruiter" },
+          { label: job.title, href: `/recruiter/jobs/${job.id}` },
+          { label: c.full_name ?? "Applicant" },
+        ]}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">{c.full_name}</h1>

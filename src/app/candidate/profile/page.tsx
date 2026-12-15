@@ -1,3 +1,4 @@
+import { UserRound } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { requireCandidate } from "@/lib/auth/session";
 import { uploadResume, saveProfile } from "../actions";
@@ -52,6 +53,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
     <div className="space-y-6">
       <Flash searchParams={sp} />
       <PageHeader
+        crumbs={[{ label: "Dashboard", href: "/candidate" }, { label: "Your profile" }]}
+        icon={UserRound}
         title="Your profile"
         description="Your resume and the details we match on. Employers only see them after you approve a match."
       />

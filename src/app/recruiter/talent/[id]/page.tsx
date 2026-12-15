@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireRecruiter } from "@/lib/auth/session";
@@ -70,9 +71,13 @@ export default async function PoolProfilePage({
   return (
     <div className="space-y-6">
       <Flash searchParams={await searchParams} />
-      <Link href="/recruiter/talent" className="text-sm underline">
-        ← Talent pool
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", href: "/recruiter" },
+          { label: "Talent pool", href: "/recruiter/talent" },
+          { label: p.full_name || "Unnamed profile" },
+        ]}
+      />
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center gap-2">

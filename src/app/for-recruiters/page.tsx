@@ -1,3 +1,4 @@
+import { Briefcase } from "lucide-react";
 import { InfoPage } from "@/components/info-page";
 
 export const metadata = {
@@ -9,6 +10,8 @@ export const metadata = {
 export default function ForRecruiters() {
   return (
     <InfoPage
+      crumb="For recruiters"
+      icon={Briefcase}
       eyebrow="For recruiters and HR teams"
       title="Your resumes, your jobs, the best matches, in one place"
       intro="Vouch is a workspace for recruiters. Free to start: a talent pool of 500 profiles, 50 messages a day and 3 connected job sources."

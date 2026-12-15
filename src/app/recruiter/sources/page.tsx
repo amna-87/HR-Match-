@@ -43,6 +43,8 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
     <div className="space-y-6">
       <Flash searchParams={sp} />
       <PageHeader
+        crumbs={[{ label: "Dashboard", href: "/recruiter" }, { label: "Job sources" }]}
+        icon={Rss}
         title="Job sources"
         description="Bring jobs into your workspace so you can match them against your talent pool. Each job needs a title and one way to apply. No scraping: only jobs shared with you, files you own and official public job-board feeds."
       />

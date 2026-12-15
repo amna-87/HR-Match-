@@ -1,6 +1,7 @@
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Circle, Download, Flag, Heart } from "lucide-react";
+import { CheckCircle2, Circle, Download, Flag, Heart } from "lucide-react";
 import { requireRecruiter } from "@/lib/auth/session";
 import { reportNetworkMatch, setNetworkOutcome, thankRecruiter } from "../actions";
 import { Flash } from "@/components/flash";
@@ -123,12 +124,13 @@ export default async function NetworkMatch({
     return (
       <div className="mx-auto max-w-3xl space-y-6">
         <Flash searchParams={await searchParams} />
-        <Link
-          href="/recruiter/network"
-          className="text-muted-foreground inline-flex items-center gap-1.5 text-sm hover:underline"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden /> Network inbox
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: "Dashboard", href: "/recruiter" },
+            { label: "Recruiter Network", href: "/recruiter/network" },
+            { label: m.job_title },
+          ]}
+        />
         <div className="space-y-1">
           <p className="text-primary text-sm font-semibold">Network match for your job</p>
           <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">{m.job_title}</h1>
@@ -255,12 +257,13 @@ export default async function NetworkMatch({
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <Flash searchParams={await searchParams} />
-      <Link
-        href="/recruiter/network?tab=candidates"
-        className="text-muted-foreground inline-flex items-center gap-1.5 text-sm hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden /> Network inbox
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", href: "/recruiter" },
+          { label: "Recruiter Network", href: "/recruiter/network?tab=candidates" },
+          { label: String(r.job_title) },
+        ]}
+      />
       <div className="space-y-1">
         <p className="text-primary text-sm font-semibold">A job that matches your candidate</p>
         <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">{String(r.job_title)}</h1>

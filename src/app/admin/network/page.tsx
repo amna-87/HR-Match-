@@ -41,7 +41,8 @@ export default async function AdminNetwork({ searchParams }: { searchParams: Pro
     <div className="space-y-6">
       <Flash searchParams={await searchParams} />
       <PageHeader
-        eyebrow="Admin"
+        crumbs={[{ label: "Admin", href: "/admin" }, { label: "Recruiter Network" }]}
+        icon={Network}
         title="Recruiter Network"
         description="Reports of misuse, and which workspaces use the network. Suspending a workspace cancels its open matches; restoring it also lifts an automatic request pause. Every action is in the audit log."
       />

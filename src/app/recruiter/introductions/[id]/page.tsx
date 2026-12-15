@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { notFound } from "next/navigation";
 import { requireRecruiter } from "@/lib/auth/session";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,9 +32,13 @@ export default async function IntroducedProfile({ params }: { params: Promise<{ 
   if (!p) notFound();
   return (
     <div className="space-y-6">
-      <Link href="/recruiter/introductions" className="text-sm underline">
-        ← Introductions
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", href: "/recruiter" },
+          { label: "Recruiter Network", href: "/recruiter/network" },
+          { label: "Introduction" },
+        ]}
+      />
       <Card>
         <CardHeader>
           <CardTitle>{p.full_name || "Unnamed profile"}</CardTitle>
