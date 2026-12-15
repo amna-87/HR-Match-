@@ -1,3 +1,4 @@
+import { Briefcase } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -17,6 +18,8 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
     <div className="space-y-6">
       <Flash searchParams={await searchParams} />
       <PageHeader
+        crumbs={[{ label: "Dashboard", href: "/recruiter" }, { label: "Post a job" }]}
+        icon={Briefcase}
         title={<>Post a job for {company.name}</>}
         description={
           <>

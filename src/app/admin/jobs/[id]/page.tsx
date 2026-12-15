@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ExternalLink, FileSearch } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -54,14 +54,13 @@ export default async function AdminJobPreview({ params }: { params: Promise<{ id
   ];
   return (
     <div className="space-y-6">
-      <Link
-        href="/admin/jobs"
-        className="text-muted-foreground inline-flex items-center gap-1.5 text-sm hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden /> Job moderation
-      </Link>
       <PageHeader
-        eyebrow="Admin preview"
+        crumbs={[
+          { label: "Admin", href: "/admin" },
+          { label: "Job moderation", href: "/admin/jobs" },
+          { label: j.title },
+        ]}
+        icon={FileSearch}
         title={j.title}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">

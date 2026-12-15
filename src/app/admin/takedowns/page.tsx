@@ -1,3 +1,4 @@
+import { FileWarning } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/session";
@@ -22,7 +23,8 @@ export default async function AdminTakedowns({ searchParams }: { searchParams: P
     <div className="space-y-6">
       <Flash searchParams={await searchParams} />
       <PageHeader
-        eyebrow="Admin"
+        crumbs={[{ label: "Admin", href: "/admin" }, { label: "Takedown requests" }]}
+        icon={FileWarning}
         title="Takedown requests"
         description="Requests from employers and the public to remove a listing."
       />

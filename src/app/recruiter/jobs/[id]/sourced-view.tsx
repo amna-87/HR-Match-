@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import Link from "next/link";
 import { CalendarClock, Globe, Lock } from "lucide-react";
 import { confirmJobOpen, extractJob, requestPublicBoard, saveWorkspaceJob, setJobStatus } from "../../actions";
@@ -38,6 +39,7 @@ export function SourcedJobView({
   return (
     <div className="space-y-8">
       <Flash searchParams={sp} />
+      <Breadcrumbs items={[{ label: "Dashboard", href: "/recruiter" }, { label: job.title }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">

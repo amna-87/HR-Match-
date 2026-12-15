@@ -1,3 +1,4 @@
+import { ClipboardList } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/session";
@@ -34,7 +35,8 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
     <div className="space-y-6">
       <Flash searchParams={sp} />
       <PageHeader
-        eyebrow="Admin"
+        crumbs={[{ label: "Admin", href: "/admin" }, { label: "Job moderation" }]}
+        icon={ClipboardList}
         title="Job moderation"
         description="Publish, pause or remove any job on Vouch, and answer requests to show workspace jobs on the public board."
         actions={

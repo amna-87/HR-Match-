@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { requireCandidate } from "@/lib/auth/session";
 import { savePreferences, blockCompany, unblockCompany } from "../actions";
@@ -20,7 +21,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-6">
       <Flash searchParams={await searchParams} />
-      <PageHeader title="Preferences" description="What you want next, who can see you and how often we email you." />
+      <PageHeader
+        crumbs={[{ label: "Dashboard", href: "/candidate" }, { label: "Preferences" }]}
+        icon={SlidersHorizontal}
+        title="Preferences"
+        description="What you want next, who can see you and how often we email you."
+      />
       <form action={savePreferences} className="space-y-6">
         <Card>
           <CardHeader>

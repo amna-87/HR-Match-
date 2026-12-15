@@ -1,3 +1,4 @@
+import { ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { requireCandidate } from "@/lib/auth/session";
 import { deleteAccount } from "../actions";
@@ -15,6 +16,8 @@ export default async function PrivacyToolsPage({ searchParams }: { searchParams:
     <div className="space-y-6">
       <Flash searchParams={await searchParams} />
       <PageHeader
+        crumbs={[{ label: "Dashboard", href: "/candidate" }, { label: "Privacy and data" }]}
+        icon={ShieldCheck}
         title="Privacy and data"
         description="Download everything we hold about you, or delete your account."
       />

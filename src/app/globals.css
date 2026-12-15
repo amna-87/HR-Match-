@@ -306,3 +306,24 @@ summary:focus-visible {
     animation: none !important;
   }
 }
+
+/* Long-form legal text (Privacy, Terms) */
+.legal h2 {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.legal h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.legal a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.legal ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}

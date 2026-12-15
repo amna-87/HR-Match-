@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { notFound, redirect } from "next/navigation";
 import { requireRecruiter } from "@/lib/auth/session";
 import { OutreachTool } from "@/components/outreach-tool";
@@ -58,9 +58,13 @@ export default async function OutreachPage({
   }).text;
   return (
     <div className="space-y-6">
-      <Link href={`/recruiter/jobs/${id}`} className="text-sm underline">
-        ← {job.title}
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", href: "/recruiter" },
+          { label: job.title, href: `/recruiter/jobs/${id}` },
+          { label: "Send this opportunity" },
+        ]}
+      />
       <Card>
         <CardHeader>
           <CardTitle>Send this opportunity</CardTitle>

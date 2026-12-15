@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
@@ -51,9 +52,11 @@ export async function LandingPage({ first, second }: { first: string; second?: s
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <Link href="/jobs" className="text-muted-foreground text-sm underline">
-          All jobs
-        </Link>
+        <Breadcrumbs
+          jsonLd
+          items={[{ label: "Home", href: "/" }, { label: "Jobs", href: "/jobs" }, { label: r.heading }]}
+          className="mb-3"
+        />
         <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">{r.heading}</h1>
         <p className="text-muted-foreground">
           {r.list.length} open role{r.list.length === 1 ? "" : "s"}, updated daily. No account needed to browse.

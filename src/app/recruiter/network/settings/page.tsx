@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Settings } from "lucide-react";
 import { requireRecruiter } from "@/lib/auth/session";
 import { saveNetworkSettings } from "../actions";
 import { PageHeader } from "@/components/page-header";
@@ -35,7 +35,12 @@ export default async function NetworkSettings({ searchParams }: { searchParams: 
     <div className="space-y-6">
       <Flash searchParams={await searchParams} />
       <PageHeader
-        eyebrow={<Link href="/recruiter/network">Recruiter Network</Link>}
+        crumbs={[
+          { label: "Dashboard", href: "/recruiter" },
+          { label: "Recruiter Network", href: "/recruiter/network" },
+          { label: "Settings" },
+        ]}
+        icon={Settings}
         title="Network settings"
         description="Recruiters on Vouch help each other: when another recruiter's job matches someone you marked “can refer”, you both hear about it, and the candidate decides whether to be introduced."
       />

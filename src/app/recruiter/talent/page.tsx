@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Search, Sparkles } from "lucide-react";
+import { Search, Sparkles, Users } from "lucide-react";
 import { requireRecruiter } from "@/lib/auth/session";
 import { engineDeps } from "@/lib/server/context";
 import { prepareJobForRanking } from "@/lib/matching/engine";
@@ -165,6 +165,8 @@ export default async function TalentPoolPage({ searchParams }: { searchParams: P
     <div className="space-y-6">
       <Flash searchParams={sp} />
       <PageHeader
+        crumbs={[{ label: "Dashboard", href: "/recruiter" }, { label: "Talent pool" }]}
+        icon={Users}
         title="Talent pool"
         description={
           <>

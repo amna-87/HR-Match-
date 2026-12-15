@@ -143,7 +143,8 @@ export default async function NetworkInbox({ searchParams }: { searchParams: Pro
     <div className="space-y-6">
       <Flash searchParams={sp} />
       <PageHeader
-        eyebrow="Recruiter Network"
+        crumbs={[{ label: "Dashboard", href: "/recruiter" }, { label: "Recruiter Network" }]}
+        icon={Network}
         title="Network inbox"
         description="Recruiters on Vouch help each other. When another recruiter's job matches someone you marked “can refer”, or your job matches theirs, you both hear about it. The candidate always decides."
         actions={

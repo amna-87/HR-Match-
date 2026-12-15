@@ -1,3 +1,4 @@
+import { Sparkles } from "lucide-react";
 import { InfoPage } from "@/components/info-page";
 
 export const metadata = {
@@ -8,6 +9,8 @@ export const metadata = {
 export default function HowMatchingWorks() {
   return (
     <InfoPage
+      crumb="How matching works"
+      icon={Sparkles}
       eyebrow="How it works"
       title="How Vouch matches people and jobs"
       intro="Every match comes with a plain reason, for example “Matched on Meta Ads, SEO; 5 years experience (3+ required)”. Here is what goes into it."

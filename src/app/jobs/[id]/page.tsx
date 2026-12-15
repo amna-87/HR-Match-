@@ -2,8 +2,8 @@ import { HIRING_DIRECTLY } from "@/components/job-list";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import {
-  ArrowLeft,
   Briefcase,
   CalendarClock,
   Clock,
@@ -202,12 +202,10 @@ export default async function JobPage({
         />
       )}
       <Flash searchParams={sp} />
-      <Link
-        href="/jobs"
-        className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm font-medium"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden /> All jobs
-      </Link>
+      <Breadcrumbs
+        jsonLd
+        items={[{ label: "Home", href: "/" }, { label: "Jobs", href: "/jobs" }, { label: job.title }]}
+      />
 
       <header className="hero-glow border-border bg-card flex flex-wrap items-start gap-5 rounded-3xl border p-6 shadow-(--shadow-card) sm:p-8">
         <CompanyAvatar name={companyName} size="lg" />

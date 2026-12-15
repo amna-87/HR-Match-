@@ -1,3 +1,4 @@
+import { Heart } from "lucide-react";
 import { InfoPage } from "@/components/info-page";
 
 export const metadata = {
@@ -8,6 +9,8 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <InfoPage
+      crumb="About Vouch"
+      icon={Heart}
       eyebrow="About"
       title="Hiring that respects people on both sides"
       intro="Vouch is a workspace for recruiters and HR teams, and a free job board where anyone can find work that fits them. Nothing about a person is shared without their OK."
