@@ -4,7 +4,7 @@ import "server-only";
 // the caller's Supabase client, so RLS and the jobs guard trigger apply.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getPool } from "@/lib/db";
-import { SourcedJobSchema, type JobForm } from "@/lib/job-schema";
+import { SourcedJobSchema, detailInputs, detailRow, type JobForm } from "@/lib/job-schema";
 import { SOURCED_JOB_CONFIG } from "@/lib/matching/config";
 import { listFromForm, numOrNull } from "@/lib/utils";
 import type { SaveState } from "@/lib/job-values";
@@ -28,6 +28,7 @@ export function parseSourcedForm(formData: FormData): SourcedParse {
     salary_min: numOrNull(formData.get("salary_min")),
     salary_max: numOrNull(formData.get("salary_max")),
     salary_currency: str("salary_currency"),
+    ...detailInputs(formData),
     expires_at: str("expires_at"),
     source_name: str("source_name"),
     source_url: str("source_url"),
@@ -89,6 +90,7 @@ export function sourcedRow(j: JobForm) {
     salary_min: j.salary_min,
     salary_max: j.salary_max,
     salary_currency: j.salary_currency,
+    ...detailRow(j),
     apply_method: j.apply_method,
     apply_target: j.apply_target,
     apply_instructions: j.apply_instructions,

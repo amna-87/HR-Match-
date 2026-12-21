@@ -54,7 +54,8 @@ test("recruiter posts a job, candidate approves, recruiter sees the applicant", 
   await card.getByRole("button", { name: "Approve & apply" }).click();
   await expect(candidate.getByText("Application sent.")).toBeVisible();
   const apps = candidate.locator("section", { has: candidate.getByRole("heading", { name: "Your applications" }) });
-  await expect(apps.getByRole("listitem").filter({ hasText: title })).toContainText("new");
+  const myApp = apps.locator("li.rounded-2xl").filter({ hasText: title });
+  await expect(myApp).toContainText("Received");
 
   // 4. Recruiter sees the applicant, ranked with score + explanation
   await recruiter.goto(jobUrl);
@@ -69,7 +70,14 @@ test("recruiter posts a job, candidate approves, recruiter sees the applicant", 
   await recruiter.getByLabel("Stage").selectOption("interview");
   await recruiter.getByRole("button", { name: "Update" }).click();
   await expect(recruiter.getByText("Stage updated.")).toBeVisible();
-  await expect(recruiter.getByText("new → interview")).toBeVisible();
+  // opening it marked it "viewed" first (feature pack §1)
+  await expect(recruiter.getByText("Received → Viewed")).toBeVisible();
+  await expect(recruiter.getByText("Viewed → Interview")).toBeVisible();
+
+  // 5. The candidate sees the update on their timeline (never the recruiter's notes)
+  await candidate.reload();
+  await expect(myApp.getByText("Interview", { exact: true }).first()).toBeVisible();
+  await expect(myApp.getByRole("list", { name: "Progress" })).toContainText("Viewed");
 });
 
 test("each role lands on its own dashboard and can't open the others", async ({ page }) => {

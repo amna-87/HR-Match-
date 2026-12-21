@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { scheduleWelcomeEmails } from "@/lib/server/background";
 
 // Handles email verification, password-reset and OAuth redirects (PKCE code exchange or token-hash links).
 export async function GET(request: NextRequest) {
@@ -18,6 +19,7 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (error) return NextResponse.redirect(new URL("/login?error=Link%20expired%20or%20invalid", url.origin));
   }
+  scheduleWelcomeEmails(); // sends only once the account is verified and set up (§9)
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/candidate";
   return NextResponse.redirect(new URL(safeNext, url.origin));
 }

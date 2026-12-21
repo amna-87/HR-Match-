@@ -12,6 +12,8 @@ import {
   LogIn,
   MessageSquareLock,
   ScrollText,
+  LineChart,
+  Compass,
   Sparkles,
   UserCheck,
   Users,
@@ -76,6 +78,8 @@ const TOOLS: { href: string; label: string; text: string; icon: LucideIcon }[] =
   { href: "/admin/takedowns", label: "Takedowns", text: "Requests to remove a listing.", icon: FileWarning },
   { href: "/admin/audit", label: "Audit log", text: "Consent, access and moderation events.", icon: ScrollText },
   { href: "/admin/feedback", label: "Read feedback", text: "With a logged reason.", icon: MessageSquareLock },
+  { href: "/admin/insights", label: "Usage & feedback", text: "30-day counts and site feedback.", icon: LineChart },
+  { href: "/admin/consultations", label: "Consultations", text: "Career advice requests and prices.", icon: Compass },
   { href: "/recruiter", label: "Recruiter tools", text: "Post jobs, upload resumes, feeds.", icon: Briefcase },
 ];
 

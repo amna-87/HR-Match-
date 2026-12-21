@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Flash } from "@/components/flash";
+import { Alert } from "@/components/ui/alert";
 import { formatDate } from "@/lib/utils";
 import { RecruiterOverview } from "./overview";
 
@@ -122,10 +123,33 @@ export default async function RecruiterHome({ searchParams }: { searchParams: Pr
     supabase.from("network_settings").select("enabled").eq("workspace_id", company.id).maybeSingle(),
   ]);
   const pendingIntros = ((introRows ?? []) as { status: string }[]).filter((i) => i.status === "requested").length;
+  // §1: applications still "received" after a week (candidates see your updates)
+  const { data: waitingRows } = await supabase
+    .from("applications")
+    .select("id, job_id, jobs!inner(company_id)")
+    .eq("stage", "new")
+    .eq("jobs.company_id", company.id)
+    .lt("applied_at", new Date(Date.now() - 7 * 86400_000).toISOString())
+    .limit(200);
+  const waiting = waitingRows ?? [];
   return (
     <div className="space-y-6">
       <Flash searchParams={sp} />
       {invitesCard}
+      {waiting.length > 0 && (
+        <Alert tone="warning">
+          <strong>
+            {waiting.length} application{waiting.length === 1 ? "" : "s"} waiting over a week.
+          </strong>{" "}
+          Candidates see your updates. Open each one to mark it viewed, or move it on or close it.{" "}
+          <Link
+            href={`/recruiter/jobs/${(waiting[0] as { job_id: string }).job_id}`}
+            className="font-medium underline underline-offset-2"
+          >
+            Review now
+          </Link>
+        </Alert>
+      )}
       <RecruiterOverview
         name={company.name}
         usage={(usageRows as never[] | null)?.[0] ?? null}

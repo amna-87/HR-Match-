@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { Link2, Linkedin, MessageCircle } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
+import { whatsappShareHref } from "@/lib/jobs/share";
 
 /** Share a job: copy link, WhatsApp, LinkedIn (7c). */
-export function ShareButtons({ url, title }: { url: string; title: string }) {
+export function ShareButtons({ url, title, location }: { url: string; title: string; location?: string | null }) {
   const [copied, setCopied] = useState(false);
-  const text = `${title} — ${url}`;
   return (
     <div className="flex flex-wrap gap-2">
       <button
@@ -21,11 +21,11 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
       </button>
       <a
         className={buttonClasses("outline", "sm")}
-        href={`https://wa.me/?text=${encodeURIComponent(text)}`}
+        href={whatsappShareHref(title, location, url)}
         target="_blank"
         rel="noopener noreferrer"
       >
-        <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
+        <MessageCircle className="h-4 w-4" aria-hidden /> Share on WhatsApp
       </a>
       <a
         className={buttonClasses("outline", "sm")}

@@ -24,6 +24,7 @@ export function jobPostingJsonLd(j: {
   salary_min: number | null;
   salary_max: number | null;
   salary_currency: string | null;
+  salary_period?: string | null;
   source_type: string;
   company: string | null;
   companyUrl?: string | null;
@@ -70,7 +71,8 @@ export function jobPostingJsonLd(j: {
         "@type": "QuantitativeValue",
         minValue: j.salary_min,
         maxValue: j.salary_max ?? j.salary_min,
-        unitText: "MONTH",
+        // only the period the poster gave; never assumed (D-046)
+        ...(j.salary_period ? { unitText: j.salary_period.toUpperCase() } : {}),
       },
     };
   return data;

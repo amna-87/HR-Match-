@@ -1,4 +1,5 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { trackPage } from "@/lib/analytics";
 import { LogoBackdrop } from "@/components/logo";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -6,6 +7,7 @@ import { getSession } from "@/lib/auth/session";
 import { JobList, PUBLIC_JOB_COLUMNS, type PublicJob } from "@/components/job-list";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { EXPERIENCE_LEVELS } from "@/lib/jobs/details";
 
 export const metadata = {
   title: "Browse jobs",
@@ -35,6 +37,14 @@ const DATES = [
   ["7", "Last 7 days"],
   ["30", "Last 30 days"],
 ] as const;
+
+const LEVELS = [["", "Any level"], ...EXPERIENCE_LEVELS] as const;
+const SALARY = [
+  ["", "Any salary"],
+  ["stated", "Salary stated"],
+  ["none", "Salary not stated"],
+] as const;
+const CURRENCIES = ["PKR", "USD", "EUR", "GBP", "AED", "SAR"] as const;
 
 // strip characters that have meaning in PostgREST filter syntax
 const clean = (s: string) =>
@@ -76,6 +86,10 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const mode = MODES.some(([m]) => m && m === sp.mode) ? sp.mode : "";
   const type = TYPES.some(([t]) => t && t === sp.type) ? sp.type : "";
   const days = DATES.some(([d]) => d && d === sp.posted) ? sp.posted : "";
+  const level = LEVELS.some(([l]) => l && l === sp.level) ? sp.level : "";
+  const sal = SALARY.some(([v]) => v && v === sp.salary) ? sp.salary : "";
+  const smin = /^\d{1,9}$/.test(sp.smin ?? "") && Number(sp.smin) > 0 ? sp.smin : "";
+  const cur = (CURRENCIES as readonly string[]).includes(sp.cur ?? "") ? sp.cur : "";
   const page = Math.max(0, Math.min(1000, Number(sp.page) || 0));
   const { supabase } = await getSession();
   let jobs: PublicJob[] = [];
@@ -113,15 +127,28 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     for (const w of words(loc)) query = query.ilike("location", `%${w}%`);
     if (mode) query = query.eq("work_mode", mode);
     if (type) query = query.eq("employment_type", type);
+    if (level) query = query.eq("experience_level", level);
+    // Salary (§3, D-046): compared exactly as posted, never converted or estimated.
+    const unstated = "and(salary_min.is.null,salary_max.is.null)";
+    if (sal === "none") query = query.or(unstated);
+    if (sal === "stated") query = query.or("salary_min.not.is.null,salary_max.not.is.null");
+    if (smin) {
+      const atLeast = `or(salary_max.gte.${smin},and(salary_max.is.null,salary_min.gte.${smin}))`;
+      const stated = cur ? `and(salary_currency.eq.${cur},${atLeast})` : atLeast;
+      if (sal !== "none") query = query.or(sal === "stated" ? stated : `${stated},${unstated}`);
+    } else if (cur && sal !== "none") {
+      query = query.or(sal === "stated" ? `salary_currency.eq.${cur}` : `salary_currency.eq.${cur},${unstated}`);
+    }
     if (days) query = query.gte("published_at", new Date(Date.now() - Number(days) * 86400_000).toISOString());
     const { data, count } = await query;
     jobs = (data ?? []) as PublicJob[];
     total = count ?? jobs.length;
   }
-  const filtered = Boolean(q || loc || mode || type || days);
+  const filtered = Boolean(q || loc || mode || type || days || level || sal || smin || cur);
+  if (filtered && !sp.page) await trackPage("search"); // first page of a search only
   const href = (patch: Record<string, string | number>) => {
     const p = new URLSearchParams();
-    const all = { q, location: loc, mode, type, posted: days, ...patch };
+    const all = { q, location: loc, mode, type, posted: days, level, salary: sal, smin, cur, ...patch };
     for (const [k, v] of Object.entries(all))
       if (v !== "" && v != null && !(k === "page" && String(v) === "0")) p.set(k, String(v));
     const s = p.toString();
@@ -188,7 +215,57 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
                 </option>
               ))}
             </select>
+            <label htmlFor="level" className="sr-only">
+              Experience level
+            </label>
+            <select id="level" name="level" defaultValue={level} className={selectCls}>
+              {LEVELS.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="salary" className="sr-only">
+              Salary
+            </label>
+            <select id="salary" name="salary" defaultValue={sal} className={selectCls}>
+              {SALARY.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+            <div className="col-span-2 flex gap-2 sm:col-span-1">
+              <label htmlFor="smin" className="sr-only">
+                Minimum salary
+              </label>
+              <input
+                id="smin"
+                name="smin"
+                type="number"
+                min={1}
+                inputMode="numeric"
+                defaultValue={smin}
+                placeholder="Min salary"
+                className={cn(selectCls, "w-full min-w-0 sm:w-32")}
+              />
+              <label htmlFor="cur" className="sr-only">
+                Currency
+              </label>
+              <select id="cur" name="cur" defaultValue={cur} className={selectCls}>
+                <option value="">Any currency</option>
+                {CURRENCIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
+          <p className="text-muted-foreground text-xs">
+            Salaries are compared exactly as posted, in the job&apos;s own currency. Jobs without a stated salary stay
+            in the results unless you choose &ldquo;Salary stated&rdquo;.
+          </p>
         </form>
         <nav aria-label="Work mode" className="flex flex-wrap gap-2">
           {MODES.map(([m, label]) => (
@@ -228,7 +305,12 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           ) : null}
         </p>
         <p className="text-muted-foreground text-xs">
-          <em>Sourced</em> roles were found elsewhere and summarised by us — apply directly to the employer.
+          <em>Sourced</em> roles were found elsewhere and summarised by us — apply directly to the employer. Seen a job
+          that isn&apos;t here?{" "}
+          <Link href="/submit-job" className="text-primary underline">
+            Share it
+          </Link>
+          .
         </p>
       </div>
       <JobList jobs={jobs} empty={filtered ? "No roles match your search." : "No open roles yet."} />

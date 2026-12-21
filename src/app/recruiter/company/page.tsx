@@ -3,7 +3,8 @@ import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { redirect } from "next/navigation";
 import { requireRecruiter } from "@/lib/auth/session";
-import { updateCompany, inviteRecruiter, revokeInvitation, removeMember } from "../actions";
+import { updateCompany, inviteRecruiter, revokeInvitation, removeMember, verifyCompanyByDomain } from "../actions";
+import { BadgeCheck } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Textarea, Select, Checkbox } from "@/components/ui/form";
@@ -31,6 +32,8 @@ export default async function CompanyPage({ searchParams }: { searchParams: Prom
     daily_send_cap: number;
     source_cap: number;
     share_pool_anonymously: boolean;
+    verified_at: string | null;
+    verified_via: string | null;
   };
   const [{ data: members }, { data: invites }, { data: usageRows }] = await Promise.all([
     supabase.rpc("company_member_list", { p_company_id: c.id }),
@@ -52,6 +55,36 @@ export default async function CompanyPage({ searchParams }: { searchParams: Prom
         title="Workspace settings"
         description="Your company details, network sharing, plan and team."
       />
+      {c.kind === "company" && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BadgeCheck className="text-primary h-5 w-5" aria-hidden /> Employer verification
+            </CardTitle>
+            <CardDescription>
+              Verified employers get an &ldquo;Employer verified&rdquo; badge on their jobs. You&apos;re verified when
+              your confirmed sign-in email is on your company website&apos;s domain (for example you@yourcompany.com for
+              yourcompany.com), or when Vouch checks you by hand.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {c.verified_at ? (
+              <p className="text-sm">
+                <strong>Verified</strong> on {formatDate(c.verified_at)}
+                {c.verified_via === "domain" ? " with your work email." : " by Vouch."}
+              </p>
+            ) : isCompanyAdmin ? (
+              <form action={verifyCompanyByDomain} className="flex flex-wrap items-center gap-3">
+                <input type="hidden" name="company_id" value={c.id} />
+                <Button variant="outline">Verify with my work email</Button>
+                <span className="text-muted-foreground text-xs">Signed in as {user.email}</span>
+              </form>
+            ) : (
+              <p className="text-muted-foreground text-sm">Not verified yet. A workspace admin can verify it.</p>
+            )}
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardHeader>
           <CardTitle>Workspace</CardTitle>

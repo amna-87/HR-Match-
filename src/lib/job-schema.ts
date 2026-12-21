@@ -28,6 +28,30 @@ export const JobFormSchema = z
       .string()
       .transform((s) => s.trim().toUpperCase())
       .transform((s) => (/^[A-Z]{3}$/.test(s) ? s : null)),
+    // §3 details (D-046): all optional
+    salary_period: z
+      .string()
+      .optional()
+      .transform((s) => (s === "hour" || s === "month" || s === "year" ? s : null)),
+    experience_level: z
+      .string()
+      .optional()
+      .transform((s) => (s === "entry" || s === "mid" || s === "senior" || s === "lead" ? s : null)),
+    education: z
+      .string()
+      .optional()
+      .transform((s) => (s ? sanitizeLine(s, 200) || null : null)),
+    openings: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .transform((v) => (v === "" || v == null ? null : Number(v)))
+      .refine(
+        (v) => v == null || (Number.isInteger(v) && v >= 1 && v <= 999),
+        "Openings must be a whole number, 1 to 999",
+      ),
+    apply_deadline: z
+      .string()
+      .optional()
+      .transform((s) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) ? s : null)),
     expires_at: z
       .string()
       .transform((s) => (s ? new Date(s).toISOString() : null))
@@ -60,6 +84,29 @@ export const JobFormSchema = z
     (j) => j.salary_min == null || j.salary_max == null || j.salary_min <= j.salary_max,
     "Min salary is above max",
   );
+
+/** Raw §3 detail inputs from a submitted form. */
+export function detailInputs(fd: FormData) {
+  const str = (k: string) => String(fd.get(k) ?? "");
+  return {
+    salary_period: str("salary_period"),
+    experience_level: str("experience_level"),
+    education: str("education"),
+    openings: str("openings"),
+    apply_deadline: str("apply_deadline"),
+  };
+}
+
+/** §3 detail columns for an insert/update. */
+export function detailRow(j: z.output<typeof JobFormSchema>) {
+  return {
+    salary_period: j.salary_period,
+    experience_level: j.experience_level,
+    education: j.education,
+    openings: j.openings,
+    apply_deadline: j.apply_deadline,
+  };
+}
 
 export type JobFormInput = z.input<typeof JobFormSchema>;
 export type JobForm = z.output<typeof JobFormSchema>;

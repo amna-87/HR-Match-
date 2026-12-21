@@ -1,4 +1,7 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { BadgeCheck } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { companyIsResponsive } from "@/lib/applications/responsive";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Globe } from "lucide-react";
@@ -11,6 +14,7 @@ import { siteUrl, slugify } from "@/lib/slug";
 export const dynamic = "force-dynamic";
 
 type Co = {
+  verified_at?: string | null;
   name: string;
   website: string | null;
   description: string | null;
@@ -21,12 +25,12 @@ type Co = {
 /** A company known by name: a company workspace, or the hiring company named on sourced jobs. */
 async function findCompany(slug: string): Promise<Co | null> {
   const r = await getPool().query<Co>(
-    `select co.id, co.name, co.website, co.description, co.location from public.companies co
+    `select co.id, co.name, co.website, co.description, co.location, co.verified_at from public.companies co
      where co.kind = 'company' and co.status = 'active' and public.slugify(co.name) = $1
      union all
-     select null, j.source_company_name, null, null, null from public.jobs j
+     select null, j.source_company_name, null, null, null, null from public.jobs j
      where j.source_company_name is not null and public.slugify(j.source_company_name) = $1
-       and j.visibility = 'public' and j.status = 'published'
+       and j.visibility = 'public' and j.status = 'published' and j.hidden_at is null
      limit 1`,
     [slug],
   );
@@ -61,6 +65,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
     : q.eq("source_company_name", c.name);
   const { data } = await q;
   const jobs = (data ?? []) as PublicJob[];
+  const responsive = await companyIsResponsive(c.id);
   return (
     <div className="space-y-6">
       <Breadcrumbs jsonLd items={[{ label: "Home", href: "/" }, { label: "Jobs", href: "/jobs" }, { label: c.name }]} />
@@ -68,6 +73,16 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <CompanyAvatar name={c.name} size="lg" />
         <div className="space-y-1">
           <h1 className="text-[1.875rem] font-bold tracking-tight lg:text-[2.5rem]">{c.name}</h1>
+          {(c.verified_at || responsive) && (
+            <div className="flex flex-wrap gap-2">
+              {c.verified_at && (
+                <Badge tone="vetted">
+                  <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Employer verified
+                </Badge>
+              )}
+              {responsive && <Badge tone="success">Responds to most applicants</Badge>}
+            </div>
+          )}
           <p className="text-muted-foreground">
             {jobs.length} open role{jobs.length === 1 ? "" : "s"}
             {c.location ? ` · ${c.location}` : ""}

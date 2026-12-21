@@ -2,7 +2,10 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRecruiter } from "@/lib/auth/session";
-import { extractJob, saveJob, setJobStatus, changeStage } from "../../actions";
+import { extractJob, saveJob, setJobStatus, changeStage, confirmJobOpen } from "../../actions";
+import { CalendarClock } from "lucide-react";
+import { JobReviewNotice } from "@/components/job-review-notice";
+import { formatDate } from "@/lib/utils";
 import { JobEditor } from "@/components/job-editor";
 import { uploadJobImage } from "../image-actions";
 import type { JobValues } from "@/lib/job-values";
@@ -54,6 +57,35 @@ export default async function RecruiterJobPage({
   if (job.source_type === "sourced")
     return (
       <SourcedJobView job={job} sp={sp} isAdmin={profile.role === "admin"}>
+        <JobReviewNotice hiddenReason={job.hidden_reason} />
+        {["published", "expired", "paused"].includes(job.status) && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <CalendarClock className="h-4 w-4" aria-hidden /> Still hiring?
+              </CardTitle>
+              <CardDescription>
+                {job.expires_at
+                  ? new Date(job.expires_at).getTime() > Date.now()
+                    ? `Open until ${formatDate(job.expires_at)}.`
+                    : `Expired on ${formatDate(job.expires_at)}.`
+                  : "No end date."}{" "}
+                Jobs close after 30 days unless you confirm they are still open. Candidates see when a job was last
+                checked.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form action={confirmJobOpen}>
+                <input type="hidden" name="id" value={job.id} />
+                <input type="hidden" name="back" value={`/recruiter/jobs/${job.id}`} />
+                <Button size="sm" variant="outline">
+                  Yes, still open (30 more days)
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
         <PoolMatches supabase={supabase} jobId={id} />
       </SourcedJobView>
     );

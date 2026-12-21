@@ -1,13 +1,15 @@
-import { jobPath } from "@/lib/slug";
+import { jobPath, siteUrl } from "@/lib/slug";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Clock, MapPin, SearchX } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Briefcase, CheckCircle2, Clock, MapPin, MessageCircle, SearchX, Wallet } from "lucide-react";
+import { JobSourceBadge } from "@/components/job-source";
+import { whatsappShareHref } from "@/lib/jobs/share";
+import { formatSalary } from "@/lib/jobs/details";
 import { CompanyAvatar } from "@/components/company-avatar";
 import { employmentLabel, workModeLabel } from "@/components/job-source";
 import { firstParagraph, timeAgo } from "@/lib/utils";
 
 export const PUBLIC_JOB_COLUMNS =
-  "id, title, location, work_mode, employment_type, published_at, source_type, source_name, source_company_name, description_summary, public_number, company:companies!jobs_company_id_fkey(name)";
+  "id, title, location, work_mode, employment_type, published_at, source_type, source_name, source_company_name, description_summary, public_number, salary_min, salary_max, salary_currency, salary_period, origin, last_confirmed_at, company:companies!jobs_company_id_fkey(name, verified_at)";
 
 export type PublicJob = {
   id: string;
@@ -21,12 +23,26 @@ export type PublicJob = {
   source_company_name: string | null;
   description_summary: string;
   public_number?: number | null;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  salary_currency?: string | null;
+  salary_period?: string | null;
+  origin?: string | null;
+  last_confirmed_at?: string | null;
   company: unknown;
 };
 
 export function companyName(j: Pick<PublicJob, "company" | "source_company_name">) {
   return (j.company as { name: string } | null)?.name ?? j.source_company_name ?? null;
 }
+
+const salaryOf = (j: PublicJob) =>
+  formatSalary({
+    salary_min: j.salary_min ?? null,
+    salary_max: j.salary_max ?? null,
+    salary_currency: j.salary_currency ?? null,
+    salary_period: j.salary_period ?? null,
+  });
 
 /** Display rule (addendum 4): the company name when known, otherwise "Hiring directly". */
 export const HIRING_DIRECTLY = "Hiring directly";
@@ -62,11 +78,11 @@ export function JobList({ jobs, empty = "No open roles yet." }: { jobs: PublicJo
                 </h3>
                 <p className="text-muted-foreground mt-0.5 truncate text-sm">{company ?? HIRING_DIRECTLY}</p>
               </div>
-              {j.source_type === "sourced" ? (
-                <Badge tone="sourced">Sourced listing</Badge>
-              ) : (
-                <Badge tone="success">Employer</Badge>
-              )}
+              <span className="shrink-0">
+                <JobSourceBadge
+                  job={{ ...j, company_verified: !!(j.company as { verified_at?: string | null } | null)?.verified_at }}
+                />
+              </span>
             </div>
             <p className="text-muted-foreground line-clamp-2 text-sm [overflow-wrap:anywhere]">
               {firstParagraph(j.description_summary)}
@@ -83,16 +99,34 @@ export function JobList({ jobs, empty = "No open roles yet." }: { jobs: PublicJo
                   <span className="truncate">{j.location}</span>
                 </span>
               )}
+              {salaryOf(j) && (
+                <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
+                  <Wallet className="h-3.5 w-3.5" aria-hidden />
+                  {salaryOf(j)}
+                </span>
+              )}
               {j.published_at && (
                 <span className="text-muted-foreground inline-flex items-center gap-1">
                   <Clock className="h-3.5 w-3.5" aria-hidden />
-                  {timeAgo(j.published_at)}
+                  Posted {timeAgo(j.published_at)}
                 </span>
               )}
-              <ArrowRight
-                className="text-primary ml-auto h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100"
-                aria-hidden
-              />
+              {j.last_confirmed_at && (
+                <span className="text-muted-foreground inline-flex items-center gap-1">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                  Checked {timeAgo(j.last_confirmed_at)}
+                </span>
+              )}
+              <a
+                href={whatsappShareHref(j.title, j.location, `${siteUrl()}${jobPath(j)}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on WhatsApp"
+                title="Share on WhatsApp"
+                className="text-muted-foreground relative z-10 ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+              </a>
             </div>
           </li>
         );

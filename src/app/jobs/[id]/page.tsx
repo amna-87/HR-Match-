@@ -13,7 +13,17 @@ import {
   MessageCircle,
   Phone,
   ExternalLink,
+  Wallet,
+  School,
+  Users,
+  CheckCircle2,
+  ShieldAlert,
+  MessageSquareReply,
 } from "lucide-react";
+import { companyIsResponsive } from "@/lib/applications/responsive";
+import { ReportJob } from "@/components/report-job";
+import { trackExternalApplication } from "@/app/candidate/actions";
+import { formatSalary, jobDetailRows, type DetailFields } from "@/lib/jobs/details";
 import { getPool } from "@/lib/db";
 import { APPLY_LABEL, isPrivateContact, maskContact, maskContactsInText } from "@/lib/jobs/contact";
 import { newChallenge } from "@/lib/jobs/human-check";
@@ -34,7 +44,7 @@ import {
 } from "@/components/job-source";
 
 const JOB_PAGE_COLUMNS =
-  "id, company_id, source_type, origin, visibility, source_name, source_url, source_company_name, title, description_summary, required_skills, nice_skills, required_certifications, domains, min_exp, max_exp, location, work_mode, employment_type, salary_min, salary_max, salary_currency, apply_method, status, expires_at, published_at, public_number, company:companies!jobs_company_id_fkey(name, website)";
+  "id, company_id, source_type, origin, visibility, source_name, source_url, source_company_name, title, description_summary, required_skills, nice_skills, required_certifications, domains, min_exp, max_exp, location, work_mode, employment_type, salary_min, salary_max, salary_currency, salary_period, experience_level, education, openings, apply_deadline, apply_method, status, expires_at, published_at, last_confirmed_at, public_number, company:companies!jobs_company_id_fkey(name, website, verified_at)";
 import { firstParagraph, formatDate, timeAgo } from "@/lib/utils";
 import { jobPath, parseJobParam, siteUrl, slugify } from "@/lib/slug";
 import { jobPostingJsonLd, jsonLdString } from "@/lib/jobs/jsonld";
@@ -42,6 +52,9 @@ import { ShareButtons } from "@/components/share-buttons";
 import { Flash } from "@/components/flash";
 import { applyToJob, toggleSaveJob } from "../_actions/job";
 import { ClosedJob, SimilarJobs } from "./closed";
+import { JobFitCard } from "@/components/job-fit";
+import { jobFit } from "@/lib/matching/explain";
+import { trackPage } from "@/lib/analytics";
 import { LandingPage, landingTitle } from "./landing";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +69,12 @@ type JobRow = Record<string, unknown> & {
   source_type: "verified" | "sourced";
   company: unknown;
 };
+
+/** "Last checked" (§2): the last confirmation, or the posting date; stale after three weeks. */
+function lastChecked(d: string | null | undefined) {
+  if (!d) return null;
+  return Date.now() - new Date(d).getTime() > 21 * 86400_000 ? "More than 3 weeks ago" : timeAgo(d);
+}
 
 /** Live public job by its readable number (RLS: published, public, not expired). */
 async function loadLiveJob(n: number) {
@@ -126,6 +145,7 @@ export default async function JobPage({
   const job = (await loadLiveJob(p.n)) as (JobRow & Record<string, any>) | null; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!job) return <ClosedJob n={p.n} />;
   if (id !== jobPath(job).slice("/jobs/".length)) permanentRedirect(jobPath(job));
+  await trackPage("job_view");
   const url = `${siteUrl()}${jobPath(job)}`;
   const saved = user
     ? !!(await supabase.from("saved_jobs").select("job_id").eq("job_id", job.id).eq("user_id", user.id).maybeSingle())
@@ -139,6 +159,44 @@ export default async function JobPage({
             [job.id, user!.id],
           )
         ).rowCount! > 0
+      : false;
+  // §6: the signed-in candidate's own fit (their skills and years only; read for them alone)
+  const fit =
+    profile?.role === "candidate"
+      ? await (async () => {
+          const c = (
+            await getPool().query<{ id: string; experience_years: string; score: string | null }>(
+              `select c.id, c.experience_years, m.score
+                 from public.candidates c left join public.matches m on m.candidate_id = c.id and m.job_id = $2
+                where c.user_id = $1`,
+              [user!.id, job.id],
+            )
+          ).rows[0];
+          if (!c) return null;
+          const skills = (
+            await getPool().query<{ skill: string; source: string }>(
+              "select skill, source::text from public.candidate_skills where candidate_id = $1",
+              [c.id],
+            )
+          ).rows;
+          if (!skills.length) return null;
+          return jobFit({
+            job: {
+              required_skills: (job.required_skills ?? []) as string[],
+              nice_skills: (job.nice_skills ?? []) as string[],
+              min_exp: job.min_exp == null ? null : Number(job.min_exp),
+              max_exp: job.max_exp == null ? null : Number(job.max_exp),
+            },
+            skills,
+            experienceYears: Number(c.experience_years),
+            engineScore: c.score == null ? null : Number(c.score),
+          });
+        })()
+      : null;
+  const responsive = job.source_type === "verified" ? await companyIsResponsive(job.company_id as string) : false;
+  const trackedExternally =
+    profile?.role === "candidate" && job.source_type === "sourced"
+      ? !!(await supabase.from("external_applications").select("job_id").eq("job_id", job.id).maybeSingle()).data
       : false;
   // The apply contact and notes, read by the server for this visible job; private
   // contacts are masked for anonymous visitors and revealed after a check.
@@ -165,9 +223,7 @@ export default async function JobPage({
   const company = companyName ?? HIRING_DIRECTLY;
   const href = showContact ? applyHref(job.apply_method, priv.apply_target, job.title) : null;
   const sourced = job.source_type === "sourced";
-  const salary = job.salary_min
-    ? `${job.salary_currency ?? ""} ${job.salary_min.toLocaleString()}–${(job.salary_max ?? job.salary_min).toLocaleString()}`
-    : null;
+  const salary = formatSalary(job as unknown as DetailFields);
   const ApplyIcon =
     job.apply_method === "email"
       ? Mail
@@ -180,10 +236,19 @@ export default async function JobPage({
   const details: [React.ComponentType<{ className?: string }>, string, string | null][] = [
     [MapPin, "Location", job.location],
     [Briefcase, "Work type", `${workModeLabel(job.work_mode)} · ${employmentLabel(job.employment_type)}`],
-    [GraduationCap, "Experience", job.min_exp != null ? `${job.min_exp}+ years` : null],
     [Clock, "Posted", job.published_at ? timeAgo(job.published_at) : null],
+    [CheckCircle2, "Last checked", lastChecked(job.last_confirmed_at ?? job.published_at)],
     [CalendarClock, "Open until", job.expires_at ? formatDate(job.expires_at) : null],
   ];
+  // §3 (D-046): these rows always show; an empty field reads "Not stated" (never estimated).
+  const detailIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+    salary: Wallet,
+    experience: GraduationCap,
+    education: School,
+    openings: Users,
+    deadline: CalendarClock,
+  };
+  const statedRows = jobDetailRows(job as unknown as DetailFields);
 
   return (
     <article className="space-y-6">
@@ -211,7 +276,14 @@ export default async function JobPage({
         <CompanyAvatar name={companyName} size="lg" />
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <JobSourceBadge job={job} />
+            <JobSourceBadge
+              job={{ ...job, company_verified: !!(job.company as { verified_at?: string | null } | null)?.verified_at }}
+            />
+            {responsive && (
+              <Badge tone="success" title="Moves most applications past 'received' within 14 days">
+                <MessageSquareReply className="h-3.5 w-3.5" aria-hidden /> Responds to most applicants
+              </Badge>
+            )}
             <Badge>{workModeLabel(job.work_mode)}</Badge>
             <Badge>{employmentLabel(job.employment_type)}</Badge>
           </div>
@@ -315,6 +387,18 @@ export default async function JobPage({
                       <p className="text-muted-foreground break-words whitespace-pre-line">{instructions}</p>
                     </div>
                   )}
+                  {profile?.role === "candidate" && (
+                    <form action={trackExternalApplication} className="border-border space-y-1 border-t pt-3">
+                      <input type="hidden" name="job_id" value={job.id} />
+                      <input type="hidden" name="back" value={jobPath(job)} />
+                      <button className={buttonClasses("outline", "sm", "w-full")}>
+                        {trackedExternally ? "✓ Tracked in your applications" : "I applied — track it"}
+                      </button>
+                      <p className="text-muted-foreground text-xs">
+                        Vouch can&apos;t see outcomes on other sites, so you can track it privately.
+                      </p>
+                    </form>
+                  )}
                 </>
               ) : (
                 <>
@@ -381,17 +465,40 @@ export default async function JobPage({
                     </div>
                   </li>
                 ))}
+              {statedRows.map((r) => {
+                const Icon = detailIcons[r.key];
+                return (
+                  <li key={r.key} className="flex items-start gap-3">
+                    <Icon className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
+                    <div>
+                      <span className="text-muted-foreground block text-xs">{r.label}</span>
+                      <span className={r.stated ? "font-medium" : "text-muted-foreground italic"}>{r.value}</span>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
+          </div>
+          {fit && <JobFitCard fit={fit} />}
+          <div className="flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-50">
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+            <p>
+              <strong>Never pay to apply.</strong> Real employers don&apos;t charge for applications, interviews or
+              training. If this job asks for money, report it.
+            </p>
           </div>
           <div className="border-border bg-card space-y-3 rounded-2xl border p-5">
             <p className="text-sm font-semibold">Share this job</p>
-            <ShareButtons url={url} title={job.title} />
+            <ShareButtons url={url} title={job.title} location={job.location} />
             <form action={toggleSaveJob}>
               <input type="hidden" name="job_id" value={job.id} />
               <input type="hidden" name="path" value={jobPath(job)} />
               <input type="hidden" name="saved" value={String(saved)} />
               <button className={buttonClasses("ghost", "sm", "px-0")}>{saved ? "★ Saved" : "☆ Save this job"}</button>
             </form>
+            <div className="border-border space-y-2 border-t pt-3">
+              <ReportJob jobId={job.id} open={Boolean(sp.report)} initialReason={sp.report} />
+            </div>
           </div>
           {!profile && (
             <div className="space-y-2 rounded-2xl border border-violet-200 bg-violet-50/60 p-5 dark:border-violet-900 dark:bg-violet-950/40">

@@ -1,5 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
+import { track } from "@/lib/analytics";
+import { scheduleWelcomeEmails } from "@/lib/server/background";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getPool } from "@/lib/db";
@@ -44,6 +46,7 @@ export async function signUp(formData: FormData) {
     },
   });
   if (error) fail("/signup", error.message);
+  await track("signup");
   redirect("/login?ok=" + encodeURIComponent("Check your inbox to verify your email, then log in."));
 }
 
@@ -66,6 +69,7 @@ export async function logIn(formData: FormData) {
     fail("/login", "This account is unavailable.");
   }
   if (!profile?.onboarded) redirect("/onboarding");
+  scheduleWelcomeEmails(); // first login after verifying (§9); no-op once welcomed
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : homeFor(profile!.role as AppRole));
 }
 
@@ -105,5 +109,6 @@ export async function chooseRole(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("choose_role", { p_role: role, p_full_name: full_name });
   if (error) fail("/onboarding", error.message);
+  scheduleWelcomeEmails();
   redirect(homeFor(role as AppRole));
 }

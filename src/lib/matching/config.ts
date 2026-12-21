@@ -43,6 +43,27 @@ export const NOTIFY_CONFIG = {
   maxAttempts: 3,
 } as const;
 
+/** Match explanation on job pages (§6, D-051): the estimate used when the engine hasn't scored the pair. */
+export const MATCH_EXPLAIN_CONFIG = {
+  skillsWeight: 0.75, // the rest is experience fit
+  maxKeySkills: 8,
+  maxMissingShown: 4,
+} as const;
+
+/** Free resume health report (§7, D-052). */
+export const RESUME_REPORT_CONFIG = {
+  perMonth: 3,
+  /** characters of resume text sent to the AI pass */
+  maxTextChars: 15000,
+} as const;
+
+/** "Submit a job" (§5, D-050): a submitter's first N jobs wait for an admin; later ones publish at once. */
+export const COMMUNITY_CONFIG = {
+  reviewFirst: 3,
+  /** a pasted posting is cut to this many characters before reading it */
+  maxPaste: 20000,
+} as const;
+
 export const SOURCED_JOB_CONFIG = {
   defaultExpiryDays: 30,
 } as const;
@@ -66,4 +87,12 @@ export const NETWORK_CONFIG = {
   pauseMinDecided: 10,
   /** ... and more than this share declined or reported. */
   pauseDeclineRatio: 0.8,
+} as const;
+
+/** Recruiter responsiveness badge (feature pack §1, D-048). */
+export const RESPONSE_BADGE_CONFIG = {
+  /** shown only with at least this many applications counted */
+  minApplications: 10,
+  /** and at least this share moved past "received" within 14 days */
+  minShare: 0.7,
 } as const;

@@ -4,7 +4,15 @@
 // and respond_to_match is idempotent for repeat clicks.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
-export type TokenPurpose = "match_approve" | "match_decline" | "match_view" | "unsubscribe" | "outreach_opt_out";
+export type TokenPurpose =
+  | "match_approve"
+  | "match_decline"
+  | "match_view"
+  | "unsubscribe"
+  | "outreach_opt_out"
+  | "email_opt_out" // §9: any recipient stops non-essential emails (subject = contact hash)
+  | "job_still_hiring" // §2: the poster answers "still hiring?" (subject = job id, c = user id)
+  | "job_submission"; // §5: the submitter manages a shared job (subject = submission id)
 
 export interface TokenPayload {
   p: TokenPurpose; // purpose

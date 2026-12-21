@@ -617,3 +617,204 @@ recruiter) and Admin. Top-level dashboards and one-time token pages (/m, /stop, 
 breadcrumbs: they are destinations, not places in a hierarchy, and token pages must not invite browsing away. On
 phones only the parent (with a back chevron) and the current page show, so trails never wrap. Public pages also emit
 BreadcrumbList JSON-LD for search engines. Breadcrumbs replace the old "All jobs" / "Back" links.
+
+## D-046 Trust & Growth feature pack — audit and gap list (2026-12-15)
+
+Spec: `docs/feature-pack-trust-and-growth.md`. Built on branch `feature/trust-growth`, one item at a time.
+
+**Already in place (reuse):** salary min/max/currency, job type, work mode, posted-date filter; WhatsApp share button
+(copy/WhatsApp/LinkedIn); WhatsApp apply method with the number behind a reveal + human check, rate-limited per IP;
+30-day auto-expiry and a "Still open?" one-click confirm (`last_confirmed_at`) for jobs from other sources;
+takedown requests; duplicate detection; the paste-a-job parser; email-forward job intake for recruiters
+(`job_inboxes`); `application_stage_history`; matched/missing skills on match cards; suppression list and
+unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY in production).
+
+**Gaps by section:**
+- §3 Details: no salary period, experience level, education, number of openings, application deadline; empty rows
+  are hidden instead of "Not stated"; no salary or experience-level search filter.
+- §4 WhatsApp: share exists; reveal clicks are rate-limited but not counted; pre-filled apply message to check.
+- §2 Trust: badges today are "Posted by employer" / "Sourced listing"; no company verification, so nothing can honestly
+  say "Employer verified" yet. No report button, `job_reports`, auto-hide or admin review queue. "Still open?" covers
+  only jobs from other sources, not employer-posted jobs; no 21-day email to the poster. No scam screening or "Never
+  pay to apply" tip. "Last checked" and "Posted" dates are not shown together on every card.
+- §1 Status: stages are new/reviewed/interview/offer/hired/rejected/redirected; no `viewed` set on open, no
+  `shortlisted`, no closed reason, no candidate timeline, no 7-day recruiter nudge or 21-day candidate prompt, no
+  response-rate badge, no private self-tracking for external applications.
+- §9 Emails: only match digest, consent, invitations, redistribution and network emails exist. Missing: welcome
+  (both roles), application received, status update, recruiter reminder/digest, still hiring, submission
+  received/approved/removed, report/takedown acknowledgement, resume report ready, consultation. No `email_log`, no
+  plain-text versions.
+- §5 Submit a job: no public form, `job_submissions`, first-3-in-review rule, "Submitted by community" badge or
+  right-to-share checkbox. Email intake exists only for recruiter workspaces; no public intake address.
+- §6 Match explanation: matched/missing shows on match cards, not on the public job page for a logged-in candidate.
+- §7 Resume health report: does not exist.
+- §8 Consultation: does not exist.
+- §10 Feedback/analytics: `/admin/feedback` is interview feedback (a different thing); no site feedback box; no
+  analytics.
+
+**Decisions (confirmed by the owner 2026-12-15 for 1–4; 5–6 proposed):**
+1. Application statuses: extend the existing enum with `viewed` and `shortlisted` and add `closed_reason`; keep
+   offer/hired. Candidates see Received → Viewed → Shortlisted → Interview → Offer → Hired / Closed (neutral reason).
+2. Badges: "Employer verified" only for companies verified by an admin or by a work email on the company's own
+   domain. Other employer posts say "Posted by employer". Feeds from a company's own careers page say "Company career
+   page"; community submissions say "Submitted by community"; everything else says "Source not specified".
+3. Analytics: first-party aggregate event counts stored in our own database (no cookies, no third party, no
+   personal data), shown as 30-day trends in admin. Vercel Analytics can be added later.
+4. Consultation: prices are editable in admin settings and default to "Price on request"; payment stays manual.
+   Refund wording is a placeholder marked DRAFT until the owner supplies it.
+5. Resume report: rule-based checks work without an API key; the AI tips switch on when ANTHROPIC_API_KEY is set.
+6. WhatsApp intake: not built (needs WhatsApp Business setup and costs). A public email intake comes after the form.
+
+## D-047 Trust labels, reports, scam holds and still-hiring (feature pack §2) (2026-12-15)
+
+- **Badges are derived, not stored** (`trustBadge()` in `src/lib/jobs/source-rules.ts`), so a badge can never drift from
+  the job's real source. The pack's `badge_type` column is therefore not added. Labels: Employer verified (company
+  verified by an admin, or by a confirmed sign-in email on the company website's own domain — free-mail domains never
+  count), Posted by employer (not verified yet), Company career page (feeds from a company's own ATS board), **Job
+  board listing** (aggregator feeds — added because "Source not specified" would be untrue for them), Submitted by
+  community, Sourced listing (source named), Source not specified.
+- **Reports:** one tap, no login. We keep only hashes: the reporter (account id if signed in, otherwise a random
+  device cookie) and the network (IP hash). A job is hidden when **3 different reporters on 3 different networks**
+  report it within 7 days, so one person with several devices on one connection can't hide a job alone. Rate limit:
+  10 reports a day per reporter and per network. Hidden jobs leave every public surface (RLS policy, sitemap, share
+  image, reveal, matching, notifications); the job's own workspace sees a "hidden while we review it" notice.
+  Admin restore dismisses the open reports (they don't count again); remove sets status `removed`.
+- **Scam screening** runs as a database trigger on every write path (forms, paste, CSV, feeds, email intake): text
+  that asks applicants to pay (registration/processing fee, deposit, "send money", "buy a kit"…) is held for an admin.
+  False positives ("no registration fee") are held too and restored by an admin — the safer side. After a restore the
+  check runs again only if the text changes.
+- **30-day expiry now applies to employer-posted jobs too** (the pack calls it the existing rule). Already-open
+  employer jobs got a fresh 30 days at migration time, so nothing expired at once.
+- **Still hiring?** 21 days after posting or the last confirmation, the poster gets one email (logged, suppression
+  respected) with a link to a page where a button press answers Yes (30 more days, "last checked" updates) or Closed.
+  The email link itself changes nothing, so link scanners can't close jobs. Last checked older than 3 weeks reads
+  "More than 3 weeks ago". Jobs added by Vouch admins or feeds have no poster to ask; they keep the 30-day expiry.
+- **Emails (§9 foundation):** `src/lib/email/messages.ts` holds the templates; `sendLogged()` checks the suppression
+  list (except essential emails), adds RFC 8058 one-click unsubscribe headers, and writes `email_log` (template,
+  recipient hash, outcome — never the body). A signed "stop these emails" link adds the address hash to the global
+  suppression list.
+
+## D-048 Application status tracking (feature pack §5) (2026-12-16)
+
+- **One status list for candidates:** recruiters keep their finer stages (new, viewed, reviewed, shortlisted, interview,
+  offer, hired, rejected, withdrawn). Candidates see Received → Viewed → Shortlisted → Interview → Offer → Hired, or
+  Closed with a neutral reason (position filled / not a fit / no response). Mapping lives in
+  `src/lib/applications/status.ts`. Recruiter private notes and growth areas never reach the candidate timeline
+  (`my_application_timeline()` returns stage and time only).
+- **Viewed is automatic** when a recruiter opens the application, and it is not emailed (too noisy). Emails go out for
+  received, shortlisted, interview, offer, hired and closed, only to the claimed account email (rule 2), through the
+  `application_updates` outbox: sent right away in the background, with the daily cron as catch-up.
+- **No update for 21 days:** the candidate can privately mark it closed (separate `application_candidate_marks` table,
+  never visible to the recruiter) or find similar jobs. Candidates can also track applications they made elsewhere
+  (`external_applications`, candidate-only RLS).
+- **Recruiter nudges:** one reminder per application, at most, grouped into one email per poster.
+- **"Responds to most applicants" badge:** a company needs at least 10 applications and 70% moved past Received
+  within 14 days (`RESPONSE_BADGE_CONFIG`).
+
+## D-049 Account and recruiter emails (feature pack §9) (2026-12-16)
+
+- **Welcome emails** (candidate / recruiter) go once per account, after the email is verified and the role is chosen.
+  They're triggered on onboarding, first login and the auth callback, with the daily cron catching up. Accounts that
+  existed before this feature are marked as already welcomed, so nobody gets a late welcome. Only accounts created in
+  the last 14 days qualify.
+- **New-application emails for recruiters:** each recruiter picks "each application", "one daily summary" (default)
+  or "never" at /recruiter/email-settings. Emails carry counts per job title only, never candidate names or details.
+  The 7-day reminder and still-hiring checks are sent regardless of this setting (they keep listings honest).
+- **Takedown acknowledgement:** sent when the requester's contact is an email address. They typed it in for this
+  purpose, so this is not a resume-sourced address (rule 2). The suppression list still applies.
+- **Verify email / reset password** stay with Supabase Auth's own templates (essential; no unsubscribe).
+- **Report received:** reports are anonymous (no email asked), so there is no acknowledgement email. The on-page
+  confirmation covers it.
+- **Skills tips email (optional, opt-in, ≤2/month)** is deferred until the resume health report (§7) exists to source
+  the tips from.
+
+## D-050 "Submit a job" form (feature pack §5) (2026-12-16)
+
+- **Public form at /submit-job**, no account needed. Paste-to-structure reuses the job reader (Claude when the key is
+  set, the basic reader otherwise). The person then checks every field before sending. Required: title, one way to
+  apply, "employer or sharing", and the right-to-share box.
+- **Shared jobs are sourced jobs** with origin `community`: labelled "Submitted by community", applied to directly
+  (never through Vouch, never employer-posted: rule 4). Someone who says they're the employer still gets the community
+  label. "Employer verified" comes only from a verified company workspace (D-047).
+- **Moderation:** a submitter is identified by a hash of their account, else their contact, else a device cookie. Their
+  first 3 jobs wait in the admin queue (/admin/jobs → "Shared jobs waiting"); after 3 approvals they publish at once
+  (`COMMUNITY_CONFIG.reviewFirst`). A possible duplicate always goes to a person. Text asking applicants to pay is
+  held by the scam screen even when the job publishes; an admin approving a held job clears the hold.
+- **Duplicates:** the existing similarity check runs first. If it finds matches, the submitter sees them and has to
+  tick "this is a different job" to send it for review.
+- **Spam:** honeypot field, a 3-second minimum fill time, and rate limits (5 jobs a day per submitter and per network;
+  20 paste-reads a day per network).
+- **Submitter contact** (optional email or WhatsApp) is never shown publicly. It isn't granted to the API at all, even
+  for admins: only trusted server code reads it to send the received / live / rejected emails. The submitter gets a
+  signed "manage" link (180 days) to remove the job. Takedown requests from anyone use /takedown as before.
+- **Email and WhatsApp intake** (phase two) are not built yet. Email forwarding will come first. WhatsApp intake needs
+  a WhatsApp Business account and a check of its rules and costs. WhatsApp groups are never read (rule 8).
+
+## D-051 Match explanation on job pages (feature pack §6) (2026-12-16)
+
+- Signed-in candidates with skills on their profile see a "Your match" card on each job: a score out of 100, "You
+  match N of M key skills", the missing skills in the job's own wording, and a line about years of experience.
+- **Key skills** are the job's required skills, or its nice-to-haves when none are required (capped at 8).
+- **Score:** the matching engine's score when it has already ranked this candidate for this job; otherwise an
+  estimate: 75% skills and 25% experience fit (`MATCH_EXPLAIN_CONFIG`). The card always says it is an estimate and
+  never uses protected characteristics (rule 5). Jobs with no skills and no experience requirement show no card.
+- When skills are missing, the card links to "Improve my resume (free)" (§7) and "Get career advice (paid)" (§8).
+  Advice never affects matching.
+- Everything is read server-side for the signed-in candidate only. Nothing about the fit is shown to employers.
+
+## D-052 Free resume health report (feature pack §7) (2026-12-16)
+
+- **/candidate/resume-health** gives any candidate with a parsed resume a report with a score and tips grouped as
+  Basics, Content, Skills, Readability and Safety. Free, 3 a month per account (calendar month, UTC;
+  `RESUME_REPORT_CONFIG`), enforced again in the database.
+- **Rule checks** (`src/lib/resume-health/rules.ts`) look at contact details, dates and gaps, length, the summary,
+  bullet wording, numbers and results, skills backed by experience, long paragraphs, and personal details worth
+  removing. The score comes from the rule checks only, so it's stable and explainable. It's a guide to completeness,
+  not a judgement of the person.
+- **Optional Claude pass** when an API key is set: up to 8 extra tips in the same categories. The prompt forbids
+  inventing experience or skills and forbids using protected characteristics, except to suggest removing them. If the
+  call fails, the report has rule tips only.
+- **Target role:** a job ("Check my resume for this job", `?job=`) or a typed role. For a typed role we compare with the
+  skills open jobs with similar titles ask for. Missing skills are always phrased "if you have used X, show it".
+- **Privacy:** the resume file is read from the private bucket for the report and its text is never stored, only the
+  tips. Reports are readable and deletable by the candidate alone: no recruiter, company or admin policy. They never
+  affect matching. The "report ready" email goes only to the account's own address.
+- "Download" uses the browser's print-to-PDF with a print-friendly layout, plus a "Copy the tips" button.
+
+## D-053 Career consultation, phase 1 (feature pack §8) (2026-12-16)
+
+- **/career-advice** explains what's offered, shows the price list, compares free and paid help, explains how it
+  works, and shows the terms. It says "Consultation is optional and does not affect your job matches."
+- **Request form** for signed-in candidates (we need a profile to look at the resume): name, email or WhatsApp,
+  target role, what help they want, optional details, preferred time, and a "share my resume" box. It creates a
+  `consultation_requests` row, emails the candidate's own account address, and emails the owner at
+  `CONSULTATION_EMAIL` (falling back to `SUPPORT_EMAIL`). The owner email has no resume content. 3 requests a day per
+  account.
+- **Links to it:** after a resume report, on the match card when skills are missing, and on the candidate dashboard.
+- **Payment is manual** (owner's decision, D-046). /admin/consultations lists requests with status (new, contacted,
+  paid, scheduled, done, cancelled), internal notes, session time, and the shared resume summary. "Email the booking
+  confirmation" sends the time and the payment text the admin enters. No checkout until the owner picks a provider.
+- **Prices** live in `consultation_prices`: public to read, admins edit them on the same screen. All start as "Price
+  on request".
+- **Privacy:** the candidate and admins only. The candidate's view excludes the admin notes (column grants). There is
+  no recruiter or company access, and nothing in matching reads these tables (a test checks this).
+- **Terms are a DRAFT** (`CONSULTATION_TERMS` in `src/lib/consultation/terms.ts`). The page shows a draft notice until
+  the owner confirms the refund and no-guarantee wording.
+
+## D-054 Feedback and anonymous usage counts (feature pack §10) (2026-12-21)
+
+- **Counts only, in our own database** (owner's decision, D-046). Events go to `analytics_daily(day, event, n)`: no
+  user id, device id, IP or page path is stored. Events: signup, resume_upload, application, job_view, search,
+  return_visit, plus the ones earlier slices already counted.
+- **Bots are skipped**: `trackPage` ignores crawler and headless user agents and runs after the response (`after()`).
+  Search is counted only for a filtered first page, so paging doesn't inflate it.
+- **Return visits** use only a date in the visitor's own browser (`vouch_last_visit` in localStorage). A visit 1–7
+  days after the last one adds 1 to the count; nothing identifying leaves the browser.
+- **Feedback button** on every page (hidden when printing). Message, optional email, and the page it came from go to
+  `site_feedback`. Only admins can read it or mark it read; nobody writes it through the API (server action with a
+  honeypot and 10 a day per device).
+- **/admin/insights** shows 30-day totals with a small trend line per event (table first, so it reads without the
+  chart) and the feedback inbox.
+- **Privacy and Terms** pages now describe shared jobs and reports, resume reports and consultations, usage counts and
+  feedback. Terms §7 says candidates never pay to be matched, apply or be seen; consultation is optional and paid.
+  Both changes need the owner's legal review before launch.

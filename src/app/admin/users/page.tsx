@@ -1,7 +1,7 @@
 import { Users } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { requireRole } from "@/lib/auth/session";
-import { setUserStatus } from "../actions";
+import { setCompanyVerified, setUserStatus } from "../actions";
 import { audit } from "@/lib/server/context";
 import { Input } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,13 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
     .limit(100);
   if (q) query = query.ilike("email", `%${q.replace(/[%_]/g, "")}%`);
   const { data: users } = await query;
+  const { data: companies } = await supabase
+    .from("companies")
+    .select("id, name, website, verified_at, verified_via, kind")
+    .eq("kind", "company")
+    .order("verified_at", { ascending: true, nullsFirst: true })
+    .order("created_at", { ascending: false })
+    .limit(100);
   await audit(user.id, "admin", "admin.viewed_users", "users", null, { q });
   return (
     <div className="space-y-6">
@@ -77,6 +84,35 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
           </tbody>
         </table>
       </div>
+      <section aria-labelledby="co-h" className="space-y-2">
+        <h2 id="co-h" className="text-lg font-semibold">
+          Companies
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          Verify an employer after checking who they are. Verified companies show &ldquo;Employer verified&rdquo; on
+          their jobs.
+        </p>
+        <ul className="divide-border border-border bg-card divide-y rounded-2xl border shadow-(--shadow-card)">
+          {(companies ?? []).map((c) => (
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <p className="font-medium">{c.name}</p>
+                <p className="text-muted-foreground truncate text-xs">{c.website ?? "No website"}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                {c.verified_at ? <Badge tone="vetted">Verified ({c.verified_via})</Badge> : <Badge>Not verified</Badge>}
+                <form action={setCompanyVerified}>
+                  <input type="hidden" name="company_id" value={c.id} />
+                  <input type="hidden" name="verified" value={c.verified_at ? "false" : "true"} />
+                  <Button size="sm" variant="outline">
+                    {c.verified_at ? "Remove verification" : "Verify"}
+                  </Button>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

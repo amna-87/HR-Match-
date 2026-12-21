@@ -81,7 +81,20 @@ const SCHEMA_CHECK = `
     ('000022_search_feeds', exists (select 1 from pg_constraint
        where conname = 'job_feeds_provider_check' and pg_get_constraintdef(oid) like '%remotive%')),
     ('000023_admin_dashboard', exists (select 1 from pg_proc where proname = 'admin_dashboard')),
-    ('000024_recruiter_network', to_regclass('public.network_matches') is not null)
+    ('000024_recruiter_network', to_regclass('public.network_matches') is not null),
+    ('000025_job_details', exists (select 1 from information_schema.columns
+                   where table_schema = 'public' and table_name = 'jobs' and column_name = 'salary_period')),
+    ('000026_analytics', to_regclass('public.analytics_daily') is not null),
+    ('000027_trust', to_regclass('public.job_reports') is not null),
+    ('000028_email_log', to_regclass('public.email_log') is not null),
+    ('000029_application_stages', exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid
+                   where t.typname = 'application_stage' and e.enumlabel = 'shortlisted')),
+    ('000030_application_tracking', to_regclass('public.application_updates') is not null),
+    ('000031_account_emails', to_regclass('public.account_email_prefs') is not null),
+    ('000032_job_submissions', to_regclass('public.job_submissions') is not null),
+    ('000033_resume_reports', to_regclass('public.resume_reports') is not null),
+    ('000034_consultations', to_regclass('public.consultation_requests') is not null),
+    ('000035_site_feedback', to_regclass('public.site_feedback') is not null)
   ) as t(name, present)`;
 
 /** A short, non-secret category for setup troubleshooting (never the URL or password). */

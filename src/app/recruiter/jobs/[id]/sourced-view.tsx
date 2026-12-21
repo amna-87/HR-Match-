@@ -1,4 +1,5 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JobReviewNotice } from "@/components/job-review-notice";
 import Link from "next/link";
 import { CalendarClock, Globe, Lock } from "lucide-react";
 import { confirmJobOpen, extractJob, requestPublicBoard, saveWorkspaceJob, setJobStatus } from "../../actions";
@@ -20,6 +21,7 @@ type Job = JobValues & {
   source_type: "sourced";
   origin: string;
   expires_at: string | null;
+  hidden_reason?: string | null;
 };
 
 /** Management view for a job from another source that this workspace added (addendum 4). */
@@ -76,6 +78,7 @@ export function SourcedJobView({
         </div>
       </header>
 
+      <JobReviewNotice hiddenReason={job.hidden_reason} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>

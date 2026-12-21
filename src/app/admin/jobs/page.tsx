@@ -2,7 +2,7 @@ import { ClipboardList } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/session";
-import { approvePublicJob, moderateJob } from "../actions";
+import { approvePublicJob, moderateJob, reviewHiddenJob, reviewSubmission } from "../actions";
 import { sourceLabel } from "@/components/job-source";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +31,34 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
     .eq("visibility", "workspace")
     .not("public_requested_at", "is", null)
     .order("public_requested_at");
+  // §2: jobs hidden by reports or the scam check, with their open reports
+  const { data: held } = await supabase
+    .from("jobs")
+    .select(
+      "id, title, hidden_reason, hidden_at, source_type, origin, source_name, source_url, company:companies!jobs_company_id_fkey(name)",
+    )
+    .not("hidden_at", "is", null)
+    .not("status", "eq", "removed")
+    .order("hidden_at", { ascending: false })
+    .limit(100);
+  const { data: reports } = await supabase
+    .from("job_reports")
+    .select("job_id, reason, note, created_at, status")
+    .eq("status", "open")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  // §5: shared (community) jobs waiting for their first-3 review
+  const { data: submissions } = await supabase
+    .from("job_submissions")
+    .select(
+      "id, relationship, created_at, possible_duplicate_of, job:jobs!job_submissions_job_id_fkey(id, title, location, source_company_name, apply_method, apply_target, hidden_reason)",
+    )
+    .eq("status", "pending")
+    .order("created_at")
+    .limit(100);
+  const reportsBy = new Map<string, { reason: string; note: string | null; created_at: string }[]>();
+  for (const r of reports ?? []) reportsBy.set(r.job_id, [...(reportsBy.get(r.job_id) ?? []), r]);
+  const reportedVisible = [...reportsBy.keys()].filter((id) => !(held ?? []).some((h) => h.id === id));
   return (
     <div className="space-y-6">
       <Flash searchParams={sp} />
@@ -45,6 +73,106 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
           </Link>
         }
       />
+      {(submissions ?? []).length > 0 && (
+        <section aria-labelledby="sub-h" className="space-y-2">
+          <h2 id="sub-h" className="text-lg font-semibold">
+            Shared jobs waiting ({(submissions ?? []).length})
+          </h2>
+          <ul className="divide-border border-border divide-y rounded-lg border">
+            {(submissions ?? []).map((s) => {
+              const j = s.job as unknown as {
+                id: string;
+                title: string;
+                location: string | null;
+                source_company_name: string | null;
+                apply_method: string;
+                apply_target: string | null;
+                hidden_reason: string | null;
+              } | null;
+              return (
+                <li key={s.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 space-y-1">
+                    {j ? (
+                      <Link href={`/admin/jobs/${j.id}`} className="font-medium hover:underline">
+                        {j.title}
+                      </Link>
+                    ) : (
+                      <span className="font-medium">(job deleted)</span>
+                    )}
+                    <p className="text-muted-foreground text-xs">
+                      {[j?.source_company_name, j?.location].filter(Boolean).join(" · ") || "No company or location"} ·
+                      Apply by {j?.apply_method}: {j?.apply_target} ·{" "}
+                      {s.relationship === "employer" ? "Sent by the employer" : "Shared by someone who saw it"} ·{" "}
+                      {formatDate(s.created_at)}
+                    </p>
+                    {j?.hidden_reason === "scam_check" && <Badge tone="warning">Text may ask applicants to pay</Badge>}
+                    {s.possible_duplicate_of && (
+                      <p className="text-xs">
+                        Possible duplicate of{" "}
+                        <Link href={`/admin/jobs/${s.possible_duplicate_of}`} className="text-primary underline">
+                          this job
+                        </Link>
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <form action={reviewSubmission}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <input type="hidden" name="decision" value="approve" />
+                      <Button size="sm">Publish</Button>
+                    </form>
+                    <form action={reviewSubmission}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <input type="hidden" name="decision" value="reject" />
+                      <Button size="sm" variant="destructive">
+                        Reject
+                      </Button>
+                    </form>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      {((held ?? []).length > 0 || reportedVisible.length > 0) && (
+        <section aria-labelledby="held-h" className="space-y-2">
+          <h2 id="held-h" className="text-lg font-semibold">
+            Review queue ({(held ?? []).length} hidden
+            {reportedVisible.length ? `, ${reportedVisible.length} reported` : ""})
+          </h2>
+          <ul className="divide-border divide-y rounded-lg border border-red-300 bg-red-50/40 dark:border-red-900 dark:bg-red-950/20">
+            {(held ?? []).map((j) => (
+              <li key={j.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 space-y-1">
+                  <Link href={`/admin/jobs/${j.id}`} className="font-medium hover:underline">
+                    {j.title}
+                  </Link>
+                  <p className="text-muted-foreground text-xs">
+                    {j.hidden_reason === "scam_check"
+                      ? "Held: text seems to ask applicants to pay"
+                      : "Hidden by reports"}{" "}
+                    · {formatDate(j.hidden_at)}
+                  </p>
+                  <ReportList reports={reportsBy.get(j.id)} />
+                </div>
+                <ReviewButtons id={j.id} />
+              </li>
+            ))}
+            {reportedVisible.map((id) => (
+              <li key={id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 space-y-1">
+                  <Link href={`/admin/jobs/${id}`} className="font-medium hover:underline">
+                    Reported job (still visible)
+                  </Link>
+                  <ReportList reports={reportsBy.get(id)} />
+                </div>
+                <ReviewButtons id={id} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {(requests ?? []).length > 0 && (
         <section aria-labelledby="req-h" className="space-y-2">
           <h2 id="req-h" className="text-lg font-semibold">
@@ -134,6 +262,51 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+const REPORT_LABEL: Record<string, string> = {
+  fake: "Looks fake",
+  filled: "Filled or closed",
+  scam: "Asks for money / scam",
+  wrong_info: "Wrong details",
+};
+
+function ReportList({ reports }: { reports?: { reason: string; note: string | null; created_at: string }[] }) {
+  if (!reports?.length) return null;
+  return (
+    <ul className="space-y-0.5 text-xs">
+      {reports.slice(0, 6).map((r, i) => (
+        <li key={i}>
+          <Badge tone="danger">{REPORT_LABEL[r.reason] ?? r.reason}</Badge>{" "}
+          <span className="text-muted-foreground">
+            {formatDate(r.created_at)}
+            {r.note ? ` — “${r.note}”` : ""}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ReviewButtons({ id }: { id: string }) {
+  return (
+    <div className="flex shrink-0 gap-2">
+      <form action={reviewHiddenJob}>
+        <input type="hidden" name="id" value={id} />
+        <input type="hidden" name="action" value="restore" />
+        <Button size="sm" variant="outline">
+          Keep / restore
+        </Button>
+      </form>
+      <form action={reviewHiddenJob}>
+        <input type="hidden" name="id" value={id} />
+        <input type="hidden" name="action" value="remove" />
+        <Button size="sm" variant="destructive">
+          Remove
+        </Button>
+      </form>
     </div>
   );
 }

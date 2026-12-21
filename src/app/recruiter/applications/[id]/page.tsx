@@ -1,4 +1,5 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { CLOSED_REASONS, RECRUITER_STAGES } from "@/lib/applications/status";
 import { notFound } from "next/navigation";
 import { requireRecruiter } from "@/lib/auth/session";
 import { changeStage, submitFeedback } from "../../actions";
@@ -11,8 +12,6 @@ import { Flash } from "@/components/flash";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
-
-const STAGES = ["new", "reviewed", "interview", "offer", "hired", "rejected", "redirected"];
 
 export default async function ApplicationPage({
   params,
@@ -29,6 +28,11 @@ export default async function ApplicationPage({
     .eq("id", id)
     .maybeSingle();
   if (!app) notFound();
+  // §1: opening it marks it "viewed" for the candidate (once; logged in the history)
+  if (app.stage === "new") {
+    await supabase.rpc("mark_application_viewed", { p_application_id: id });
+    app.stage = "viewed";
+  }
   const [
     { data: c },
     { data: skills },
@@ -142,18 +146,44 @@ export default async function ApplicationPage({
                   Stage
                 </label>
                 <Select id="stage" name="stage" defaultValue={app.stage}>
-                  {STAGES.map((s) => (
+                  {RECRUITER_STAGES.map(([s, label]) => (
                     <option key={s} value={s}>
-                      {s}
+                      {label}
                     </option>
                   ))}
                 </Select>
                 <SubmitButton variant="outline">Update</SubmitButton>
               </form>
+              <p className="text-muted-foreground text-xs">
+                The candidate sees each update (not your notes or feedback) and gets an email for shortlisted,
+                interview, offer, hired and closed.
+              </p>
+              <details className="text-sm">
+                <summary className="cursor-pointer font-medium">Close with a reason</summary>
+                <form action={changeStage} className="mt-2 flex flex-wrap gap-2">
+                  <input type="hidden" name="application_id" value={app.id} />
+                  <input type="hidden" name="stage" value="rejected" />
+                  <label htmlFor="closed_reason" className="sr-only">
+                    Reason
+                  </label>
+                  <Select id="closed_reason" name="closed_reason" defaultValue={app.closed_reason ?? "not_a_fit"}>
+                    {CLOSED_REASONS.map(([r, label]) => (
+                      <option key={r} value={r}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                  <SubmitButton variant="outline">Close application</SubmitButton>
+                </form>
+                <p className="text-muted-foreground mt-1 text-xs">
+                  Candidates see neutral wording, e.g. &ldquo;The position has been filled.&rdquo;
+                </p>
+              </details>
               <ol className="text-muted-foreground space-y-1 text-xs">
                 {(history ?? []).map((h, i) => (
                   <li key={i}>
-                    {formatDate(h.changed_at)}: {h.from_stage ?? "—"} → {h.to_stage}
+                    {formatDate(h.changed_at)}: {h.from_stage ? stageLabel(h.from_stage) : "—"} →{" "}
+                    {stageLabel(h.to_stage)}
                   </li>
                 ))}
               </ol>
@@ -243,3 +273,5 @@ export default async function ApplicationPage({
     </div>
   );
 }
+
+const stageLabel = (s: string) => RECRUITER_STAGES.find(([k]) => k === s)?.[1] ?? s;

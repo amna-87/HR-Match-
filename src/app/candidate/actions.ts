@@ -7,7 +7,8 @@ import { getPool } from "@/lib/db";
 import { createServiceClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { requestMeta } from "@/lib/server/context";
-import { scheduleCandidateMatching } from "@/lib/server/background";
+import { track } from "@/lib/analytics";
+import { scheduleApplicationEmails, scheduleCandidateMatching } from "@/lib/server/background";
 import { extractResumeText, validateResumeFile } from "@/lib/parsing/extract-text";
 import { computeExperienceYears, parseResumeText } from "@/lib/parsing/resume";
 import { AiUnavailableError } from "@/lib/parsing/claude";
@@ -55,6 +56,7 @@ export async function uploadResume(formData: FormData) {
     .select("id")
     .single();
   if (error || !resume) go("/candidate/profile", "error", "Could not save the resume.");
+  await track("resume_upload");
 
   try {
     const text = await extractResumeText(v.kind, bytes);
@@ -180,6 +182,10 @@ export async function respondToMatch(formData: FormData) {
   });
   if (error) go("/candidate", "error", error.message);
   const status = (data as { status: string })?.status;
+  if (status === "applied") {
+    scheduleApplicationEmails((data as { application_id?: string })?.application_id);
+    await track("application");
+  }
   revalidatePath("/candidate");
   go(
     "/candidate",
@@ -291,4 +297,42 @@ export async function answerIntroduction(formData: FormData) {
     "ok",
     accept ? "Done. The recruiter can now see your profile and contact you." : "Declined. They won't see your details.",
   );
+}
+
+// ---------------------------------------------------------------------------
+// §1 (D-048): the candidate's own, private application tracking
+// ---------------------------------------------------------------------------
+export async function markApplicationClosed(formData: FormData) {
+  const { supabase, candidate } = await requireCandidate();
+  const id = String(formData.get("application_id") ?? "");
+  const closed = formData.get("closed") !== "false";
+  const { error } = closed
+    ? await supabase
+        .from("application_candidate_marks")
+        .upsert({ application_id: id, candidate_id: candidate.id }, { onConflict: "application_id" })
+    : await supabase.from("application_candidate_marks").delete().eq("application_id", id);
+  if (error) go("/candidate#applications", "error", "Could not update that application.");
+  revalidatePath("/candidate");
+  go("/candidate#applications", "ok", closed ? "Marked as closed. Only you see this." : "Re-opened.");
+}
+
+const EXTERNAL_STATUSES = ["applied", "interview", "offer", "hired", "closed", "no_response"];
+
+/** "I applied" on a job that sends people to an external apply page (Vouch can't see the outcome). */
+export async function trackExternalApplication(formData: FormData) {
+  const { supabase, candidate } = await requireCandidate();
+  const jobId = String(formData.get("job_id") ?? "");
+  const status = String(formData.get("status") ?? "applied");
+  const back = String(formData.get("back") ?? "/candidate#applications");
+  if (!EXTERNAL_STATUSES.includes(status)) go(back, "error", "Invalid status.");
+  if (formData.get("remove") === "true") {
+    await supabase.from("external_applications").delete().eq("job_id", jobId).eq("candidate_id", candidate.id);
+  } else {
+    const { error } = await supabase
+      .from("external_applications")
+      .upsert({ candidate_id: candidate.id, job_id: jobId, status }, { onConflict: "candidate_id,job_id" });
+    if (error) go(back, "error", "Could not save that.");
+  }
+  revalidatePath("/candidate");
+  go(back, "ok", "Saved to your applications. Only you see this.");
 }

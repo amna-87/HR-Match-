@@ -16,22 +16,13 @@ import { Alert } from "@/components/ui/alert";
 import { Flash } from "@/components/flash";
 import { SourcedNotice, applyHref } from "@/components/job-source";
 import { formatDate } from "@/lib/utils";
-import { Award, Bell, Send, Sparkles } from "lucide-react";
+import { Award, Bell, Sparkles } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { MyApplications } from "./applications";
 import { LogoMark } from "@/components/logo";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Dashboard" };
-
-const stageTone = {
-  new: "info",
-  reviewed: "info",
-  interview: "warning",
-  offer: "success",
-  hired: "success",
-  rejected: "muted",
-  redirected: "vetted",
-} as const;
 
 export default async function CandidateDashboard({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const { supabase, candidate, user } = await requireCandidate();
@@ -416,46 +407,25 @@ export default async function CandidateDashboard({ searchParams }: { searchParam
         ))}
       </section>
 
-      <section aria-labelledby="apps-h" className="space-y-3">
-        <h2 id="apps-h" className="text-xl font-semibold tracking-tight lg:text-2xl">
-          Your applications
-        </h2>
-        {!applications?.length && (
-          <EmptyState icon={Send} title="No applications yet">
-            When you approve a match or apply with your Vouch profile, you can follow its progress here.
-          </EmptyState>
-        )}
-        <ul
-          className={
-            applications?.length ? "divide-border border-border bg-card divide-y rounded-2xl border" : "hidden"
-          }
+      <section aria-label="Help with your resume and career" className="grid gap-4 sm:grid-cols-2">
+        <Link
+          href="/candidate/resume-health"
+          className="border-border bg-card hover:border-primary/40 block space-y-1 rounded-2xl border p-5 transition-colors"
         >
-          {(applications ?? []).map((a) => {
-            const job = a.job as unknown as {
-              id: string;
-              title: string;
-              apply_instructions: string | null;
-              company: { name: string } | null;
-            };
-            return (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                <span className="min-w-0">
-                  {job.title} · <span className="text-muted-foreground">{job.company?.name}</span>
-                  {job.apply_instructions && (
-                    <span className="text-muted-foreground block text-xs whitespace-pre-line">
-                      Next steps: {job.apply_instructions}
-                    </span>
-                  )}
-                </span>
-                <span className="flex items-center gap-3 text-sm">
-                  <Badge tone={stageTone[a.stage as keyof typeof stageTone]}>{a.stage}</Badge>
-                  <span className="text-muted-foreground">{formatDate(a.applied_at)}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+          <p className="font-semibold">Free resume health check</p>
+          <p className="text-muted-foreground text-sm">
+            Specific tips to make your resume clearer, in about 30 seconds.
+          </p>
+        </Link>
+        <Link
+          href="/career-advice"
+          className="border-border bg-card hover:border-primary/40 block space-y-1 rounded-2xl border p-5 transition-colors"
+        >
+          <p className="font-semibold">Career advice (paid, optional)</p>
+          <p className="text-muted-foreground text-sm">A one-to-one review of your skills, courses and next steps.</p>
+        </Link>
       </section>
+      <MyApplications supabase={supabase} />
 
       {savedJobs.length > 0 && (
         <section aria-labelledby="saved-h" className="space-y-3">
