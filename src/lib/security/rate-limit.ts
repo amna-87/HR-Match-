@@ -19,6 +19,7 @@ export const RATE_LIMITS = {
   inbound: { limit: 200, windowSeconds: 86400 }, // forwarded job emails per workspace per day
   submit_job: { limit: 5, windowSeconds: 86400 }, // community job submissions per person and per network per day (§5)
   submit_parse: { limit: 20, windowSeconds: 86400 }, // paste-to-structure reads per network per day (§5)
+  consultation: { limit: 3, windowSeconds: 86400 }, // consultation requests per account per day (§8)
   report: { limit: 10, windowSeconds: 86400 }, // job reports per device and per network per day (§2)
 } as const;
 

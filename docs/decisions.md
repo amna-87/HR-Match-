@@ -780,3 +780,23 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
   tips. Reports are readable and deletable by the candidate alone: no recruiter, company or admin policy. They never
   affect matching. The "report ready" email goes only to the account's own address.
 - "Download" uses the browser's print-to-PDF with a print-friendly layout, plus a "Copy the tips" button.
+
+## D-053 Career consultation, phase 1 (feature pack §8) (2026-12-16)
+
+- **/career-advice** explains what's offered, shows the price list, compares free and paid help, explains how it
+  works, and shows the terms. It says "Consultation is optional and does not affect your job matches."
+- **Request form** for signed-in candidates (we need a profile to look at the resume): name, email or WhatsApp,
+  target role, what help they want, optional details, preferred time, and a "share my resume" box. It creates a
+  `consultation_requests` row, emails the candidate's own account address, and emails the owner at
+  `CONSULTATION_EMAIL` (falling back to `SUPPORT_EMAIL`). The owner email has no resume content. 3 requests a day per
+  account.
+- **Links to it:** after a resume report, on the match card when skills are missing, and on the candidate dashboard.
+- **Payment is manual** (owner's decision, D-046). /admin/consultations lists requests with status (new, contacted,
+  paid, scheduled, done, cancelled), internal notes, session time, and the shared resume summary. "Email the booking
+  confirmation" sends the time and the payment text the admin enters. No checkout until the owner picks a provider.
+- **Prices** live in `consultation_prices`: public to read, admins edit them on the same screen. All start as "Price
+  on request".
+- **Privacy:** the candidate and admins only. The candidate's view excludes the admin notes (column grants). There is
+  no recruiter or company access, and nothing in matching reads these tables (a test checks this).
+- **Terms are a DRAFT** (`CONSULTATION_TERMS` in `src/lib/consultation/terms.ts`). The page shows a draft notice until
+  the owner confirms the refund and no-guarantee wording.
