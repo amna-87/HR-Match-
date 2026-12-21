@@ -43,6 +43,13 @@ export const NOTIFY_CONFIG = {
   maxAttempts: 3,
 } as const;
 
+/** "Submit a job" (§5, D-050): a submitter's first N jobs wait for an admin; later ones publish at once. */
+export const COMMUNITY_CONFIG = {
+  reviewFirst: 3,
+  /** a pasted posting is cut to this many characters before reading it */
+  maxPaste: 20000,
+} as const;
+
 export const SOURCED_JOB_CONFIG = {
   defaultExpiryDays: 30,
 } as const;

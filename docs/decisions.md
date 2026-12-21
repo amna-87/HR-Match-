@@ -727,3 +727,25 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
   confirmation covers it.
 - **Skills tips email (optional, opt-in, ≤2/month)** is deferred until the resume health report (§7) exists to source
   the tips from.
+
+## D-050 "Submit a job" form (feature pack §5) (2026-12-16)
+
+- **Public form at /submit-job**, no account needed. Paste-to-structure reuses the job reader (Claude when the key is
+  set, the basic reader otherwise). The person then checks every field before sending. Required: title, one way to
+  apply, "employer or sharing", and the right-to-share box.
+- **Shared jobs are sourced jobs** with origin `community`: labelled "Submitted by community", applied to directly
+  (never through Vouch, never employer-posted: rule 4). Someone who says they're the employer still gets the community
+  label. "Employer verified" comes only from a verified company workspace (D-047).
+- **Moderation:** a submitter is identified by a hash of their account, else their contact, else a device cookie. Their
+  first 3 jobs wait in the admin queue (/admin/jobs → "Shared jobs waiting"); after 3 approvals they publish at once
+  (`COMMUNITY_CONFIG.reviewFirst`). A possible duplicate always goes to a person. Text asking applicants to pay is
+  held by the scam screen even when the job publishes; an admin approving a held job clears the hold.
+- **Duplicates:** the existing similarity check runs first. If it finds matches, the submitter sees them and has to
+  tick "this is a different job" to send it for review.
+- **Spam:** honeypot field, a 3-second minimum fill time, and rate limits (5 jobs a day per submitter and per network;
+  20 paste-reads a day per network).
+- **Submitter contact** (optional email or WhatsApp) is never shown publicly. It isn't granted to the API at all, even
+  for admins: only trusted server code reads it to send the received / live / rejected emails. The submitter gets a
+  signed "manage" link (180 days) to remove the job. Takedown requests from anyone use /takedown as before.
+- **Email and WhatsApp intake** (phase two) are not built yet. Email forwarding will come first. WhatsApp intake needs
+  a WhatsApp Business account and a check of its rules and costs. WhatsApp groups are never read (rule 8).

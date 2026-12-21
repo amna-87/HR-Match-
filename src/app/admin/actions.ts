@@ -13,6 +13,10 @@ import { findSimilarJobs, insertSourcedJob, parseSourcedForm } from "@/lib/jobs/
 import { sanitizeText } from "@/lib/security/sanitize";
 import type { SaveState } from "@/lib/job-values";
 import type { ExtractState } from "@/app/recruiter/actions";
+import { getEmailSender } from "@/lib/email/sender";
+import { jobSubmissionEmail } from "@/lib/email/messages";
+import { appUrl, optOutUrls, sendLogged } from "@/lib/email/send";
+import { jobPath } from "@/lib/slug";
 
 const go = (path: string, key: "ok" | "error", msg: string): never =>
   redirect(`${path}?${key}=${encodeURIComponent(msg)}`);
@@ -147,4 +151,42 @@ export async function setCompanyVerified(formData: FormData) {
   });
   if (error) go(back, "error", error.message);
   go(back, "ok", verified ? "Company verified." : "Verification removed.");
+}
+
+/** §5: approve or reject a shared (community) job waiting for review, and tell the submitter if they left an email. */
+export async function reviewSubmission(formData: FormData) {
+  const { supabase } = await requireRole("admin");
+  const id = String(formData.get("id") ?? "");
+  const approve = formData.get("decision") === "approve";
+  const note = sanitizeText(String(formData.get("note") ?? ""), 500);
+  const { data: jobId, error } = await supabase.rpc("admin_review_submission", {
+    p_id: id,
+    p_approve: approve,
+    p_note: note || null,
+  });
+  if (error) go("/admin/jobs", "error", error.message);
+  if (approve && jobId) scheduleJobMatching(jobId as string);
+  const { rows } = await getPool().query<{
+    contact: string | null;
+    title: string;
+    location: string | null;
+    public_number: number;
+  }>(
+    `select s.submitter_contact as contact, j.title, j.location, j.public_number
+       from public.job_submissions s join public.jobs j on j.id = s.job_id where s.id = $1`,
+    [id],
+  );
+  const r = rows[0];
+  if (r?.contact && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.contact)) {
+    const stop = optOutUrls(r.contact);
+    const url = approve && jobId ? `${appUrl()}${jobPath({ id: jobId as string, ...r })}` : `${appUrl()}/jobs`;
+    await sendLogged(getPool(), getEmailSender(), {
+      template: approve ? "submission_approved" : "submission_removed",
+      to: r.contact,
+      email: jobSubmissionEmail(approve ? "approved" : "removed", r.title, url, stop.page),
+      oneClickUrl: stop.oneClick,
+    }).catch((e) => console.error("[admin] submission email failed", e));
+  }
+  revalidatePath("/jobs");
+  go("/admin/jobs", "ok", approve ? "Shared job is live." : "Shared job rejected.");
 }

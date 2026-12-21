@@ -303,7 +303,12 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           ) : null}
         </p>
         <p className="text-muted-foreground text-xs">
-          <em>Sourced</em> roles were found elsewhere and summarised by us — apply directly to the employer.
+          <em>Sourced</em> roles were found elsewhere and summarised by us — apply directly to the employer. Seen a job
+          that isn&apos;t here?{" "}
+          <Link href="/submit-job" className="text-primary underline">
+            Share it
+          </Link>
+          .
         </p>
       </div>
       <JobList jobs={jobs} empty={filtered ? "No roles match your search." : "No open roles yet."} />

@@ -2,7 +2,7 @@ import { ClipboardList } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/session";
-import { approvePublicJob, moderateJob, reviewHiddenJob } from "../actions";
+import { approvePublicJob, moderateJob, reviewHiddenJob, reviewSubmission } from "../actions";
 import { sourceLabel } from "@/components/job-source";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +47,15 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
     .eq("status", "open")
     .order("created_at", { ascending: false })
     .limit(500);
+  // §5: shared (community) jobs waiting for their first-3 review
+  const { data: submissions } = await supabase
+    .from("job_submissions")
+    .select(
+      "id, relationship, created_at, possible_duplicate_of, job:jobs!job_submissions_job_id_fkey(id, title, location, source_company_name, apply_method, apply_target, hidden_reason)",
+    )
+    .eq("status", "pending")
+    .order("created_at")
+    .limit(100);
   const reportsBy = new Map<string, { reason: string; note: string | null; created_at: string }[]>();
   for (const r of reports ?? []) reportsBy.set(r.job_id, [...(reportsBy.get(r.job_id) ?? []), r]);
   const reportedVisible = [...reportsBy.keys()].filter((id) => !(held ?? []).some((h) => h.id === id));
@@ -64,6 +73,68 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
           </Link>
         }
       />
+      {(submissions ?? []).length > 0 && (
+        <section aria-labelledby="sub-h" className="space-y-2">
+          <h2 id="sub-h" className="text-lg font-semibold">
+            Shared jobs waiting ({(submissions ?? []).length})
+          </h2>
+          <ul className="divide-border border-border divide-y rounded-lg border">
+            {(submissions ?? []).map((s) => {
+              const j = s.job as unknown as {
+                id: string;
+                title: string;
+                location: string | null;
+                source_company_name: string | null;
+                apply_method: string;
+                apply_target: string | null;
+                hidden_reason: string | null;
+              } | null;
+              return (
+                <li key={s.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 space-y-1">
+                    {j ? (
+                      <Link href={`/admin/jobs/${j.id}`} className="font-medium hover:underline">
+                        {j.title}
+                      </Link>
+                    ) : (
+                      <span className="font-medium">(job deleted)</span>
+                    )}
+                    <p className="text-muted-foreground text-xs">
+                      {[j?.source_company_name, j?.location].filter(Boolean).join(" · ") || "No company or location"} ·
+                      Apply by {j?.apply_method}: {j?.apply_target} ·{" "}
+                      {s.relationship === "employer" ? "Sent by the employer" : "Shared by someone who saw it"} ·{" "}
+                      {formatDate(s.created_at)}
+                    </p>
+                    {j?.hidden_reason === "scam_check" && <Badge tone="warning">Text may ask applicants to pay</Badge>}
+                    {s.possible_duplicate_of && (
+                      <p className="text-xs">
+                        Possible duplicate of{" "}
+                        <Link href={`/admin/jobs/${s.possible_duplicate_of}`} className="text-primary underline">
+                          this job
+                        </Link>
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <form action={reviewSubmission}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <input type="hidden" name="decision" value="approve" />
+                      <Button size="sm">Publish</Button>
+                    </form>
+                    <form action={reviewSubmission}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <input type="hidden" name="decision" value="reject" />
+                      <Button size="sm" variant="destructive">
+                        Reject
+                      </Button>
+                    </form>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {((held ?? []).length > 0 || reportedVisible.length > 0) && (
         <section aria-labelledby="held-h" className="space-y-2">
           <h2 id="held-h" className="text-lg font-semibold">

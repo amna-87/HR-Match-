@@ -62,6 +62,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                   </Link>
                 </li>
                 <li>
+                  <Link href="/submit-job" className="hover:text-foreground">
+                    Share a job
+                  </Link>
+                </li>
+                <li>
                   <Link href="/signup?role=candidate" className="hover:text-foreground">
                     Create a profile
                   </Link>
