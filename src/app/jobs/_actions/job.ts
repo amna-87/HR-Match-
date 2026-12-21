@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { track } from "@/lib/analytics";
 import { scheduleApplicationEmails } from "@/lib/server/background";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth/session";
@@ -32,6 +33,7 @@ export async function applyToJob(formData: FormData) {
   const { error } = await supabase!.rpc("apply_to_job", { p_job_id: String(formData.get("job_id") ?? "") });
   if (error) back(path, "error", error.message);
   scheduleApplicationEmails(null);
+  await track("application");
   revalidatePath("/candidate");
   back(path, "ok", "Applied. The employer now sees your profile; track it on your dashboard.");
 }

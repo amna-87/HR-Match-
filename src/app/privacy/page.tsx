@@ -66,6 +66,29 @@ export default function PrivacyPage() {
           email addresses published as a job&apos;s apply contact are hidden from anonymous visitors and shown only to
           signed-in users or after a quick human check. Anyone can ask us to remove a listing at /takedown.
         </p>
+        <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">Shared jobs and reports</h2>
+        <p>
+          When you share a job, the contact you give us (optional) is seen only by the {appName} team and used to
+          confirm the job and let you change or remove it. When you report a job, we keep only scrambled codes of your
+          device and network (not your IP address) so one person can&apos;t hide a job alone, and limit how often you
+          can report.
+        </p>
+        <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">Resume reports and career advice</h2>
+        <p>
+          A resume health report reads your resume file to make the tips and then forgets the text: we keep only the
+          tips, and only you can see or delete them. If an AI service is used for extra tips, it receives the resume
+          text for that one report. If you ask for career advice, your request (and your resume, if you choose to share
+          it) is seen only by you and the {appName} person who advises you. Recruiters are never told, and neither
+          reports nor advice change your job matches.
+        </p>
+        <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">Usage counts and feedback</h2>
+        <p>
+          We count how often things happen on {appName} (sign-ups, searches, job views, applications and so on) as plain
+          daily totals in our own database, with no names, accounts, IP addresses or tracking cookies, and we never sell
+          data. To count return visits, your browser keeps only the date of your last visit on your own device. Messages
+          sent through &ldquo;Feedback&rdquo; are read by the {appName} team; your email is optional and used only to
+          reply.
+        </p>
         <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">What we never do</h2>
         <ul className="list-disc pl-6">
           <li>Share your profile with an employer before you approve.</li>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import "@fontsource-variable/sora";
+import { SiteFeedback } from "@/components/site-feedback";
 import "@fontsource-variable/inter";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
@@ -114,6 +115,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <span className="text-foreground font-medium">Brivonic</span>
           </div>
         </footer>
+        <SiteFeedback />
       </body>
     </html>
   );

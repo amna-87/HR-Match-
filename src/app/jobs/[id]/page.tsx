@@ -54,6 +54,7 @@ import { applyToJob, toggleSaveJob } from "../_actions/job";
 import { ClosedJob, SimilarJobs } from "./closed";
 import { JobFitCard } from "@/components/job-fit";
 import { jobFit } from "@/lib/matching/explain";
+import { trackPage } from "@/lib/analytics";
 import { LandingPage, landingTitle } from "./landing";
 
 export const dynamic = "force-dynamic";
@@ -144,6 +145,7 @@ export default async function JobPage({
   const job = (await loadLiveJob(p.n)) as (JobRow & Record<string, any>) | null; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!job) return <ClosedJob n={p.n} />;
   if (id !== jobPath(job).slice("/jobs/".length)) permanentRedirect(jobPath(job));
+  await trackPage("job_view");
   const url = `${siteUrl()}${jobPath(job)}`;
   const saved = user
     ? !!(await supabase.from("saved_jobs").select("job_id").eq("job_id", job.id).eq("user_id", user.id).maybeSingle())

@@ -7,6 +7,7 @@ import { getPool } from "@/lib/db";
 import { createServiceClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { requestMeta } from "@/lib/server/context";
+import { track } from "@/lib/analytics";
 import { scheduleApplicationEmails, scheduleCandidateMatching } from "@/lib/server/background";
 import { extractResumeText, validateResumeFile } from "@/lib/parsing/extract-text";
 import { computeExperienceYears, parseResumeText } from "@/lib/parsing/resume";
@@ -55,6 +56,7 @@ export async function uploadResume(formData: FormData) {
     .select("id")
     .single();
   if (error || !resume) go("/candidate/profile", "error", "Could not save the resume.");
+  await track("resume_upload");
 
   try {
     const text = await extractResumeText(v.kind, bytes);
@@ -180,7 +182,10 @@ export async function respondToMatch(formData: FormData) {
   });
   if (error) go("/candidate", "error", error.message);
   const status = (data as { status: string })?.status;
-  if (status === "applied") scheduleApplicationEmails((data as { application_id?: string })?.application_id);
+  if (status === "applied") {
+    scheduleApplicationEmails((data as { application_id?: string })?.application_id);
+    await track("application");
+  }
   revalidatePath("/candidate");
   go(
     "/candidate",

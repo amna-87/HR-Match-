@@ -93,7 +93,8 @@ const SCHEMA_CHECK = `
     ('000031_account_emails', to_regclass('public.account_email_prefs') is not null),
     ('000032_job_submissions', to_regclass('public.job_submissions') is not null),
     ('000033_resume_reports', to_regclass('public.resume_reports') is not null),
-    ('000034_consultations', to_regclass('public.consultation_requests') is not null)
+    ('000034_consultations', to_regclass('public.consultation_requests') is not null),
+    ('000035_site_feedback', to_regclass('public.site_feedback') is not null)
   ) as t(name, present)`;
 
 /** A short, non-secret category for setup troubleshooting (never the URL or password). */

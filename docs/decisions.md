@@ -800,3 +800,21 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
   no recruiter or company access, and nothing in matching reads these tables (a test checks this).
 - **Terms are a DRAFT** (`CONSULTATION_TERMS` in `src/lib/consultation/terms.ts`). The page shows a draft notice until
   the owner confirms the refund and no-guarantee wording.
+
+## D-054 Feedback and anonymous usage counts (feature pack §10) (2026-12-21)
+
+- **Counts only, in our own database** (owner's decision, D-046). Events go to `analytics_daily(day, event, n)`: no
+  user id, device id, IP or page path is stored. Events: signup, resume_upload, application, job_view, search,
+  return_visit, plus the ones earlier slices already counted.
+- **Bots are skipped**: `trackPage` ignores crawler and headless user agents and runs after the response (`after()`).
+  Search is counted only for a filtered first page, so paging doesn't inflate it.
+- **Return visits** use only a date in the visitor's own browser (`vouch_last_visit` in localStorage). A visit 1–7
+  days after the last one adds 1 to the count; nothing identifying leaves the browser.
+- **Feedback button** on every page (hidden when printing). Message, optional email, and the page it came from go to
+  `site_feedback`. Only admins can read it or mark it read; nobody writes it through the API (server action with a
+  honeypot and 10 a day per device).
+- **/admin/insights** shows 30-day totals with a small trend line per event (table first, so it reads without the
+  chart) and the feedback inbox.
+- **Privacy and Terms** pages now describe shared jobs and reports, resume reports and consultations, usage counts and
+  feedback. Terms §7 says candidates never pay to be matched, apply or be seen; consultation is optional and paid.
+  Both changes need the owner's legal review before launch.

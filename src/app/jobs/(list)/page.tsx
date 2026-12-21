@@ -1,4 +1,5 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { trackPage } from "@/lib/analytics";
 import { LogoBackdrop } from "@/components/logo";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -144,6 +145,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     total = count ?? jobs.length;
   }
   const filtered = Boolean(q || loc || mode || type || days || level || sal || smin || cur);
+  if (filtered && !sp.page) await trackPage("search"); // first page of a search only
   const href = (patch: Record<string, string | number>) => {
     const p = new URLSearchParams();
     const all = { q, location: loc, mode, type, posted: days, level, salary: sal, smin, cur, ...patch };

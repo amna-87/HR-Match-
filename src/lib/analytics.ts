@@ -26,3 +26,14 @@ export async function track(event: AnalyticsEvent, n = 1): Promise<void> {
     console.error("[analytics] count failed", event, (e as Error).message);
   }
 }
+
+const BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|headless|lighthouse|playwright/i;
+
+/** Count a page-level event (job view, search) after the response, skipping known bots and link previews. */
+export async function trackPage(event: AnalyticsEvent): Promise<void> {
+  const { headers } = await import("next/headers");
+  const { after } = await import("next/server");
+  const ua = (await headers()).get("user-agent") ?? "";
+  if (!ua || BOT_UA.test(ua)) return;
+  after(() => track(event));
+}

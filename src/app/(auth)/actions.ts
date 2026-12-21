@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { track } from "@/lib/analytics";
 import { scheduleWelcomeEmails } from "@/lib/server/background";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -45,6 +46,7 @@ export async function signUp(formData: FormData) {
     },
   });
   if (error) fail("/signup", error.message);
+  await track("signup");
   redirect("/login?ok=" + encodeURIComponent("Check your inbox to verify your email, then log in."));
 }
 

@@ -20,6 +20,7 @@ export const RATE_LIMITS = {
   submit_job: { limit: 5, windowSeconds: 86400 }, // community job submissions per person and per network per day (§5)
   submit_parse: { limit: 20, windowSeconds: 86400 }, // paste-to-structure reads per network per day (§5)
   consultation: { limit: 3, windowSeconds: 86400 }, // consultation requests per account per day (§8)
+  site_feedback: { limit: 10, windowSeconds: 86400 }, // "how can we improve" messages per network per day (§10)
   report: { limit: 10, windowSeconds: 86400 }, // job reports per device and per network per day (§2)
 } as const;
 

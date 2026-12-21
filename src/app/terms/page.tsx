@@ -33,6 +33,12 @@ export default function TermsPage() {
           Some listings are sourced from external sites and are clearly labeled. For those, you apply via the original
           listing; the employer has not necessarily joined {appName}. Owners can request removal at /takedown.
         </p>
+        <p>
+          Anyone can share a job through &ldquo;Share a job&rdquo;. You may only share a job you have the right to
+          share, with contact details that were published for applying. Shared jobs are labeled &ldquo;Submitted by
+          community&rdquo;; a submitter&apos;s first jobs are checked by a person, and any job may be removed after
+          reports, a review or a takedown request. Never post a job that asks applicants to pay.
+        </p>
         <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">4. Acceptable use</h2>
         <p>
           No scraping, spam, discriminatory job requirements, or misuse of candidate data. We may suspend accounts that
@@ -60,7 +66,9 @@ export default function TermsPage() {
         <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">7. Fees and plans</h2>
         <p>
           {appName} is currently free, with usage limits on the free plan (talent pool size, messages per day, connected
-          job sources). We will give notice before introducing any recruiter fees. Candidates will never pay.
+          job sources). We will give notice before introducing any recruiter fees. Candidates never pay to be matched,
+          to apply or to be seen by employers. Optional paid career consultation is described, with its own terms, on
+          the Career advice page; buying it or not never affects your matches.
         </p>
         <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">8. Liability</h2>
         <p>
