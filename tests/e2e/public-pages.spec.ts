@@ -18,7 +18,10 @@ test("job pages: readable URL, structured data, sharing, no private contacts", a
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
   expect(ld).toMatchObject({ "@type": "JobPosting", title: "Financial Accountant", directApply: true });
   expect(ld.validThrough).toBeTruthy();
-  await expect(page.getByRole("link", { name: "Share on WhatsApp" })).toHaveAttribute("href", /wa\.me\/\?text=/);
+  await expect(page.getByRole("link", { name: "Share on WhatsApp" }).first()).toHaveAttribute(
+    "href",
+    /wa\.me\/\?text=/,
+  );
   await expect(page.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", /linkedin\.com\/sharing/);
   await expect(page.getByText("Get matched to jobs like this")).toBeVisible();
   expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(/\/jobs\/financial-accountant-/);

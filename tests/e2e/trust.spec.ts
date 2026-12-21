@@ -6,12 +6,10 @@ test("a job page shows details (Not stated), its source badge, the safety tip, a
 }) => {
   await page.goto("/jobs");
   const first = page.locator("ul li h3 a").first();
-  await expect(
-    page
-      .locator("ul li")
-      .first()
-      .getByRole("link", { name: /Share .* on WhatsApp/ }),
-  ).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=/);
+  await expect(page.locator("ul li").first().getByRole("link", { name: "Share on WhatsApp" })).toHaveAttribute(
+    "href",
+    /^https:\/\/wa\.me\/\?text=/,
+  );
   await first.click();
   await expect(page.getByText("Never pay to apply.")).toBeVisible();
   await expect(
