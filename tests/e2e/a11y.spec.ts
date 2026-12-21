@@ -43,6 +43,8 @@ test("public pages", async ({ page }) => {
     "/jobs/00000000-0000-4000-8000-00000000f003",
     "/companies/northwind-traders",
     "/consent/n/not-a-real-token-aaaaaaaaaaaaaaaa",
+    "/submit-job",
+    "/career-advice",
   ]) {
     await audit(page, path);
   }
@@ -50,7 +52,14 @@ test("public pages", async ({ page }) => {
 
 test("candidate pages", async ({ page }) => {
   await login(page, "priya@example.test");
-  for (const path of ["/candidate", "/candidate/profile", "/candidate/settings", "/candidate/privacy"])
+  for (const path of [
+    "/candidate",
+    "/candidate/profile",
+    "/candidate/settings",
+    "/candidate/privacy",
+    "/candidate/resume-health",
+    "/career-advice",
+  ])
     await audit(page, path);
 });
 
@@ -68,6 +77,7 @@ test("recruiter pages", async ({ page }) => {
     "/recruiter/network",
     "/recruiter/network?tab=candidates",
     "/recruiter/network/settings",
+    "/recruiter/email-settings",
   ]) {
     await audit(page, path);
   }
@@ -83,6 +93,8 @@ test("admin pages", async ({ page }) => {
     "/admin/sourced/new",
     "/admin/takedowns",
     "/admin/audit",
+    "/admin/insights",
+    "/admin/consultations",
   ]) {
     await audit(page, path);
   }

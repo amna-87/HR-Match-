@@ -53,7 +53,7 @@ export function UsageTrends({ days, counts }: { days: string[]; counts: Map<stri
             const max = Math.max(1, ...series);
             return (
               <tr key={ev}>
-                <th scope="row" className="px-4 py-2 font-normal">
+                <th scope="row" className="px-4 py-2 text-left font-normal">
                   {EVENT_LABEL[ev]}
                 </th>
                 <td className="px-4 py-2 text-right font-semibold tabular-nums">{total.toLocaleString("en")}</td>
