@@ -9,6 +9,7 @@ import { runNetworkMatching } from "@/lib/network/match";
 import { deliverNetworkEmails } from "@/lib/network/email";
 import { runStillHiring } from "@/lib/jobs/still-hiring";
 import { deliverApplicationUpdates, runRecruiterNudges } from "@/lib/applications/deliver";
+import { runPosterApplicationEmails, runWelcomeEmails } from "@/lib/email/account";
 
 /** One scheduled tick: expire stale items, catch up on matching, then notify. */
 export async function runScheduledTick(
@@ -31,6 +32,11 @@ export async function runScheduledTick(
   const stillHiring = await runStillHiring({ db, sender });
   const applicationEmails = await deliverApplicationUpdates({ db, sender }, { limit: 500 });
   const nudges = await runRecruiterNudges({ db, sender });
+  const posterEmails = {
+    instant: await runPosterApplicationEmails({ db, sender }, "instant"),
+    daily: await runPosterApplicationEmails({ db, sender }, "daily"),
+  };
+  const welcome = await runWelcomeEmails({ db, sender });
   return {
     poolQueue,
     feedSync,
@@ -42,5 +48,7 @@ export async function runScheduledTick(
     stillHiring,
     applicationEmails,
     nudges,
+    posterEmails,
+    welcome,
   };
 }

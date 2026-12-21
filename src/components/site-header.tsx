@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   ScrollText,
   Settings,
+  Mail,
   Shield,
   UserRound,
   Users,
@@ -60,6 +61,7 @@ const accountLinks: Record<Role, AccountLink[]> = {
     { href: "/recruiter/sources", label: "Job sources & feeds", icon: <Rss /> },
     { href: "/recruiter/network", label: "Recruiter Network", icon: <Handshake /> },
     { href: "/recruiter/network/settings", label: "Network settings", icon: <Settings /> },
+    { href: "/recruiter/email-settings", label: "Email settings", icon: <Mail /> },
     { href: "/?site=1", label: "Vouch home page", icon: <Home /> },
   ],
   admin: [

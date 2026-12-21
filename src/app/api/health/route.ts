@@ -89,7 +89,8 @@ const SCHEMA_CHECK = `
     ('000028_email_log', to_regclass('public.email_log') is not null),
     ('000029_application_stages', exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid
                    where t.typname = 'application_stage' and e.enumlabel = 'shortlisted')),
-    ('000030_application_tracking', to_regclass('public.application_updates') is not null)
+    ('000030_application_tracking', to_regclass('public.application_updates') is not null),
+    ('000031_account_emails', to_regclass('public.account_email_prefs') is not null)
   ) as t(name, present)`;
 
 /** A short, non-secret category for setup troubleshooting (never the URL or password). */

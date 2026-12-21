@@ -161,6 +161,30 @@ export function recruiterReminderEmail(
   });
 }
 
+/** New applications for a poster: counts per job, never candidate details (§9 content rules). */
+export function newApplicationsEmail(
+  total: number,
+  perJob: string[],
+  dashboardUrl: string,
+  settingsUrl: string,
+  optOutUrl: string,
+  daily: boolean,
+): Email {
+  const s = total === 1 ? "" : "s";
+  return composeEmail({
+    subject: daily ? `Daily summary: ${total} new application${s}` : `${total} new application${s} on Vouch`,
+    heading: `You have ${total} new application${s}`,
+    paragraphs: [
+      "Candidates see your updates, so a quick 'viewed', 'shortlisted' or 'closed' helps them a lot.",
+      `Prefer ${daily ? "an email for each application, or none" : "one daily summary, or none"}? Change it in your email settings: ${settingsUrl}`,
+    ],
+    list: perJob.slice(0, 10),
+    buttons: [{ label: "Review applications", href: dashboardUrl }],
+    reason: `you post jobs on ${appName()}`,
+    optOutUrl,
+  });
+}
+
 export function stillHiringEmail(job: string, answerUrl: string, optOutUrl: string): Email {
   return composeEmail({
     subject: `Is "${job}" still open?`,

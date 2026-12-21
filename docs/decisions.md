@@ -710,3 +710,20 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
 - **Recruiter nudges:** one reminder per application, at most, grouped into one email per poster.
 - **"Responds to most applicants" badge:** a company needs at least 10 applications and 70% moved past Received
   within 14 days (`RESPONSE_BADGE_CONFIG`).
+
+## D-049 Account and recruiter emails (feature pack §9) (2026-12-16)
+
+- **Welcome emails** (candidate / recruiter) go once per account, after the email is verified and the role is chosen.
+  They're triggered on onboarding, first login and the auth callback, with the daily cron catching up. Accounts that
+  existed before this feature are marked as already welcomed, so nobody gets a late welcome. Only accounts created in
+  the last 14 days qualify.
+- **New-application emails for recruiters:** each recruiter picks "each application", "one daily summary" (default)
+  or "never" at /recruiter/email-settings. Emails carry counts per job title only, never candidate names or details.
+  The 7-day reminder and still-hiring checks are sent regardless of this setting (they keep listings honest).
+- **Takedown acknowledgement:** sent when the requester's contact is an email address. They typed it in for this
+  purpose, so this is not a resume-sourced address (rule 2). The suppression list still applies.
+- **Verify email / reset password** stay with Supabase Auth's own templates (essential; no unsubscribe).
+- **Report received:** reports are anonymous (no email asked), so there is no acknowledgement email. The on-page
+  confirmation covers it.
+- **Skills tips email (optional, opt-in, ≤2/month)** is deferred until the resume health report (§7) exists to source
+  the tips from.
