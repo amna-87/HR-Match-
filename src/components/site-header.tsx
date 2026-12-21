@@ -7,6 +7,7 @@ import {
   ScrollText,
   Settings,
   Mail,
+  HeartPulse,
   Shield,
   UserRound,
   Users,
@@ -50,6 +51,7 @@ const accountLinks: Record<Role, AccountLink[]> = {
   candidate: [
     { href: "/candidate", label: "My dashboard", icon: <LayoutDashboard /> },
     { href: "/candidate/profile", label: "My profile & resume", icon: <UserRound /> },
+    { href: "/candidate/resume-health", label: "Resume health check", icon: <HeartPulse /> },
     { href: "/candidate/settings", label: "Job preferences & emails", icon: <Settings /> },
     { href: "/candidate/privacy", label: "Privacy & my data", icon: <Shield /> },
     { href: "/?site=1", label: "Vouch home page", icon: <Home /> },

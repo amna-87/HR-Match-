@@ -407,6 +407,24 @@ export default async function CandidateDashboard({ searchParams }: { searchParam
         ))}
       </section>
 
+      <section aria-label="Help with your resume and career" className="grid gap-4 sm:grid-cols-2">
+        <Link
+          href="/candidate/resume-health"
+          className="border-border bg-card hover:border-primary/40 block space-y-1 rounded-2xl border p-5 transition-colors"
+        >
+          <p className="font-semibold">Free resume health check</p>
+          <p className="text-muted-foreground text-sm">
+            Specific tips to make your resume clearer, in about 30 seconds.
+          </p>
+        </Link>
+        <Link
+          href="/career-advice"
+          className="border-border bg-card hover:border-primary/40 block space-y-1 rounded-2xl border p-5 transition-colors"
+        >
+          <p className="font-semibold">Career advice (paid, optional)</p>
+          <p className="text-muted-foreground text-sm">A one-to-one review of your skills, courses and next steps.</p>
+        </Link>
+      </section>
       <MyApplications supabase={supabase} />
 
       {savedJobs.length > 0 && (

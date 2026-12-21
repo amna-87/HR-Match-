@@ -50,6 +50,13 @@ export const MATCH_EXPLAIN_CONFIG = {
   maxMissingShown: 4,
 } as const;
 
+/** Free resume health report (§7, D-052). */
+export const RESUME_REPORT_CONFIG = {
+  perMonth: 3,
+  /** characters of resume text sent to the AI pass */
+  maxTextChars: 15000,
+} as const;
+
 /** "Submit a job" (§5, D-050): a submitter's first N jobs wait for an admin; later ones publish at once. */
 export const COMMUNITY_CONFIG = {
   reviewFirst: 3,

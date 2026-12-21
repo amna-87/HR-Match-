@@ -761,3 +761,22 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
 - When skills are missing, the card links to "Improve my resume (free)" (§7) and "Get career advice (paid)" (§8).
   Advice never affects matching.
 - Everything is read server-side for the signed-in candidate only. Nothing about the fit is shown to employers.
+
+## D-052 Free resume health report (feature pack §7) (2026-12-16)
+
+- **/candidate/resume-health** gives any candidate with a parsed resume a report with a score and tips grouped as
+  Basics, Content, Skills, Readability and Safety. Free, 3 a month per account (calendar month, UTC;
+  `RESUME_REPORT_CONFIG`), enforced again in the database.
+- **Rule checks** (`src/lib/resume-health/rules.ts`) look at contact details, dates and gaps, length, the summary,
+  bullet wording, numbers and results, skills backed by experience, long paragraphs, and personal details worth
+  removing. The score comes from the rule checks only, so it's stable and explainable. It's a guide to completeness,
+  not a judgement of the person.
+- **Optional Claude pass** when an API key is set: up to 8 extra tips in the same categories. The prompt forbids
+  inventing experience or skills and forbids using protected characteristics, except to suggest removing them. If the
+  call fails, the report has rule tips only.
+- **Target role:** a job ("Check my resume for this job", `?job=`) or a typed role. For a typed role we compare with the
+  skills open jobs with similar titles ask for. Missing skills are always phrased "if you have used X, show it".
+- **Privacy:** the resume file is read from the private bucket for the report and its text is never stored, only the
+  tips. Reports are readable and deletable by the candidate alone: no recruiter, company or admin policy. They never
+  affect matching. The "report ready" email goes only to the account's own address.
+- "Download" uses the browser's print-to-PDF with a print-friendly layout, plus a "Copy the tips" button.
