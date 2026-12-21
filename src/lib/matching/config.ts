@@ -43,6 +43,13 @@ export const NOTIFY_CONFIG = {
   maxAttempts: 3,
 } as const;
 
+/** Match explanation on job pages (§6, D-051): the estimate used when the engine hasn't scored the pair. */
+export const MATCH_EXPLAIN_CONFIG = {
+  skillsWeight: 0.75, // the rest is experience fit
+  maxKeySkills: 8,
+  maxMissingShown: 4,
+} as const;
+
 /** "Submit a job" (§5, D-050): a submitter's first N jobs wait for an admin; later ones publish at once. */
 export const COMMUNITY_CONFIG = {
   reviewFirst: 3,

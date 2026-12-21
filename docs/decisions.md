@@ -749,3 +749,15 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
   signed "manage" link (180 days) to remove the job. Takedown requests from anyone use /takedown as before.
 - **Email and WhatsApp intake** (phase two) are not built yet. Email forwarding will come first. WhatsApp intake needs
   a WhatsApp Business account and a check of its rules and costs. WhatsApp groups are never read (rule 8).
+
+## D-051 Match explanation on job pages (feature pack §6) (2026-12-16)
+
+- Signed-in candidates with skills on their profile see a "Your match" card on each job: a score out of 100, "You
+  match N of M key skills", the missing skills in the job's own wording, and a line about years of experience.
+- **Key skills** are the job's required skills, or its nice-to-haves when none are required (capped at 8).
+- **Score:** the matching engine's score when it has already ranked this candidate for this job; otherwise an
+  estimate: 75% skills and 25% experience fit (`MATCH_EXPLAIN_CONFIG`). The card always says it is an estimate and
+  never uses protected characteristics (rule 5). Jobs with no skills and no experience requirement show no card.
+- When skills are missing, the card links to "Improve my resume (free)" (§7) and "Get career advice (paid)" (§8).
+  Advice never affects matching.
+- Everything is read server-side for the signed-in candidate only. Nothing about the fit is shown to employers.

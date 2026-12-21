@@ -52,6 +52,8 @@ import { ShareButtons } from "@/components/share-buttons";
 import { Flash } from "@/components/flash";
 import { applyToJob, toggleSaveJob } from "../_actions/job";
 import { ClosedJob, SimilarJobs } from "./closed";
+import { JobFitCard } from "@/components/job-fit";
+import { jobFit } from "@/lib/matching/explain";
 import { LandingPage, landingTitle } from "./landing";
 
 export const dynamic = "force-dynamic";
@@ -156,6 +158,39 @@ export default async function JobPage({
           )
         ).rowCount! > 0
       : false;
+  // §6: the signed-in candidate's own fit (their skills and years only; read for them alone)
+  const fit =
+    profile?.role === "candidate"
+      ? await (async () => {
+          const c = (
+            await getPool().query<{ id: string; experience_years: string; score: string | null }>(
+              `select c.id, c.experience_years, m.score
+                 from public.candidates c left join public.matches m on m.candidate_id = c.id and m.job_id = $2
+                where c.user_id = $1`,
+              [user!.id, job.id],
+            )
+          ).rows[0];
+          if (!c) return null;
+          const skills = (
+            await getPool().query<{ skill: string; source: string }>(
+              "select skill, source::text from public.candidate_skills where candidate_id = $1",
+              [c.id],
+            )
+          ).rows;
+          if (!skills.length) return null;
+          return jobFit({
+            job: {
+              required_skills: (job.required_skills ?? []) as string[],
+              nice_skills: (job.nice_skills ?? []) as string[],
+              min_exp: job.min_exp == null ? null : Number(job.min_exp),
+              max_exp: job.max_exp == null ? null : Number(job.max_exp),
+            },
+            skills,
+            experienceYears: Number(c.experience_years),
+            engineScore: c.score == null ? null : Number(c.score),
+          });
+        })()
+      : null;
   const responsive = job.source_type === "verified" ? await companyIsResponsive(job.company_id as string) : false;
   const trackedExternally =
     profile?.role === "candidate" && job.source_type === "sourced"
@@ -442,6 +477,7 @@ export default async function JobPage({
               })}
             </ul>
           </div>
+          {fit && <JobFitCard fit={fit} />}
           <div className="flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-50">
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
             <p>
