@@ -18,8 +18,11 @@ import {
   Users,
   CheckCircle2,
   ShieldAlert,
+  MessageSquareReply,
 } from "lucide-react";
+import { companyIsResponsive } from "@/lib/applications/responsive";
 import { ReportJob } from "@/components/report-job";
+import { trackExternalApplication } from "@/app/candidate/actions";
 import { formatSalary, jobDetailRows, type DetailFields } from "@/lib/jobs/details";
 import { getPool } from "@/lib/db";
 import { APPLY_LABEL, isPrivateContact, maskContact, maskContactsInText } from "@/lib/jobs/contact";
@@ -153,6 +156,11 @@ export default async function JobPage({
           )
         ).rowCount! > 0
       : false;
+  const responsive = job.source_type === "verified" ? await companyIsResponsive(job.company_id as string) : false;
+  const trackedExternally =
+    profile?.role === "candidate" && job.source_type === "sourced"
+      ? !!(await supabase.from("external_applications").select("job_id").eq("job_id", job.id).maybeSingle()).data
+      : false;
   // The apply contact and notes, read by the server for this visible job; private
   // contacts are masked for anonymous visitors and revealed after a check.
   const priv = (
@@ -234,6 +242,11 @@ export default async function JobPage({
             <JobSourceBadge
               job={{ ...job, company_verified: !!(job.company as { verified_at?: string | null } | null)?.verified_at }}
             />
+            {responsive && (
+              <Badge tone="success" title="Moves most applications past 'received' within 14 days">
+                <MessageSquareReply className="h-3.5 w-3.5" aria-hidden /> Responds to most applicants
+              </Badge>
+            )}
             <Badge>{workModeLabel(job.work_mode)}</Badge>
             <Badge>{employmentLabel(job.employment_type)}</Badge>
           </div>
@@ -337,6 +350,18 @@ export default async function JobPage({
                       <p className="text-muted-foreground break-words whitespace-pre-line">{instructions}</p>
                     </div>
                   )}
+                  {profile?.role === "candidate" && (
+                    <form action={trackExternalApplication} className="border-border space-y-1 border-t pt-3">
+                      <input type="hidden" name="job_id" value={job.id} />
+                      <input type="hidden" name="back" value={jobPath(job)} />
+                      <button className={buttonClasses("outline", "sm", "w-full")}>
+                        {trackedExternally ? "✓ Tracked in your applications" : "I applied — track it"}
+                      </button>
+                      <p className="text-muted-foreground text-xs">
+                        Vouch can&apos;t see outcomes on other sites, so you can track it privately.
+                      </p>
+                    </form>
+                  )}
                 </>
               ) : (
                 <>
@@ -434,13 +459,6 @@ export default async function JobPage({
               <button className={buttonClasses("ghost", "sm", "px-0")}>{saved ? "★ Saved" : "☆ Save this job"}</button>
             </form>
             <div className="border-border space-y-2 border-t pt-3">
-              <Link
-                href={`${jobPath(job)}?report=filled#report`}
-                scroll={false}
-                className="text-muted-foreground hover:text-foreground block text-sm underline-offset-2 hover:underline"
-              >
-                Still hiring? Tell us if this job is filled
-              </Link>
               <ReportJob jobId={job.id} open={Boolean(sp.report)} initialReason={sp.report} />
             </div>
           </div>

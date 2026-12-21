@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { scheduleApplicationEmails } from "@/lib/server/background";
 import { verifyToken } from "@/lib/consent/tokens";
 import { getPool } from "@/lib/db";
 import { requestMeta } from "@/lib/server/context";
@@ -24,6 +25,7 @@ export async function respondFromEmail(formData: FormData) {
       "select public.respond_to_match($1, $2, $3, $4, $5) as r",
       [payload!.s, decision, ipHash, uaHash, payload!.c],
     );
+    if (r.rows[0].r.status === "applied") scheduleApplicationEmails(null);
     back(`done=${r.rows[0].r.status}`);
   } catch (e) {
     if (e && typeof e === "object" && "digest" in e) throw e; // let redirect() through

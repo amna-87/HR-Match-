@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { scheduleApplicationEmails } from "@/lib/server/background";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth/session";
 
@@ -30,6 +31,7 @@ export async function applyToJob(formData: FormData) {
   if (profile?.role !== "candidate") back(path, "error", "Only job seeker accounts can apply.");
   const { error } = await supabase!.rpc("apply_to_job", { p_job_id: String(formData.get("job_id") ?? "") });
   if (error) back(path, "error", error.message);
+  scheduleApplicationEmails(null);
   revalidatePath("/candidate");
   back(path, "ok", "Applied. The employer now sees your profile; track it on your dashboard.");
 }

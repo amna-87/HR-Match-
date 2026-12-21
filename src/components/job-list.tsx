@@ -121,7 +121,7 @@ export function JobList({ jobs, empty = "No open roles yet." }: { jobs: PublicJo
                 href={whatsappShareHref(j.title, j.location, `${siteUrl()}${jobPath(j)}`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Share ${j.title} on WhatsApp`}
+                aria-label="Share on WhatsApp"
                 title="Share on WhatsApp"
                 className="text-muted-foreground relative z-10 ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950"
               >

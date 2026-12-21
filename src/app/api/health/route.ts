@@ -86,7 +86,10 @@ const SCHEMA_CHECK = `
                    where table_schema = 'public' and table_name = 'jobs' and column_name = 'salary_period')),
     ('000026_analytics', to_regclass('public.analytics_daily') is not null),
     ('000027_trust', to_regclass('public.job_reports') is not null),
-    ('000028_email_log', to_regclass('public.email_log') is not null)
+    ('000028_email_log', to_regclass('public.email_log') is not null),
+    ('000029_application_stages', exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid
+                   where t.typname = 'application_stage' and e.enumlabel = 'shortlisted')),
+    ('000030_application_tracking', to_regclass('public.application_updates') is not null)
   ) as t(name, present)`;
 
 /** A short, non-secret category for setup troubleshooting (never the URL or password). */

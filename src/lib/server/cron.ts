@@ -8,6 +8,7 @@ import { syncDueFeeds, type SyncDeps } from "@/lib/connectors/sync";
 import { runNetworkMatching } from "@/lib/network/match";
 import { deliverNetworkEmails } from "@/lib/network/email";
 import { runStillHiring } from "@/lib/jobs/still-hiring";
+import { deliverApplicationUpdates, runRecruiterNudges } from "@/lib/applications/deliver";
 
 /** One scheduled tick: expire stale items, catch up on matching, then notify. */
 export async function runScheduledTick(
@@ -28,5 +29,18 @@ export async function runScheduledTick(
     digest: await deliverNetworkEmails({ db, sender }, { digest: true }),
   };
   const stillHiring = await runStillHiring({ db, sender });
-  return { poolQueue, feedSync, expiry, matching, notify, network, networkEmails, stillHiring };
+  const applicationEmails = await deliverApplicationUpdates({ db, sender }, { limit: 500 });
+  const nudges = await runRecruiterNudges({ db, sender });
+  return {
+    poolQueue,
+    feedSync,
+    expiry,
+    matching,
+    notify,
+    network,
+    networkEmails,
+    stillHiring,
+    applicationEmails,
+    nudges,
+  };
 }

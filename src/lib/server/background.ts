@@ -52,3 +52,18 @@ export function scheduleEmailDelivery() {
     }
   });
 }
+
+/** §1/§9: send queued candidate emails about an application right after the response (cron catches up). */
+export function scheduleApplicationEmails(applicationId?: string | null) {
+  after(async () => {
+    try {
+      const { deliverApplicationUpdates } = await import("@/lib/applications/deliver");
+      await deliverApplicationUpdates(
+        { db: getPool(), sender: getEmailSender() },
+        { applicationId: applicationId ?? undefined, limit: 20 },
+      );
+    } catch (e) {
+      console.error("[background] application emails failed", applicationId, e);
+    }
+  });
+}

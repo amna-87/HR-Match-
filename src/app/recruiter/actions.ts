@@ -1,10 +1,11 @@
 "use server";
 import { redirect } from "next/navigation";
+import { CLOSED_REASONS, STAGE_VALUES, isClosedStage } from "@/lib/applications/status";
 import { revalidatePath } from "next/cache";
 import { requireRecruiter } from "@/lib/auth/session";
 import { getPool } from "@/lib/db";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { scheduleEmailDelivery, scheduleJobMatching } from "@/lib/server/background";
+import { scheduleApplicationEmails, scheduleEmailDelivery, scheduleJobMatching } from "@/lib/server/background";
 import { getEmailSender } from "@/lib/email/sender";
 import { recruiterInvitationEmail } from "@/lib/email/templates";
 import { parseJobText } from "@/lib/parsing/job";
@@ -228,10 +229,12 @@ export async function changeStage(formData: FormData) {
   const id = String(formData.get("application_id") ?? "");
   const stage = String(formData.get("stage") ?? "");
   const back = String(formData.get("back") ?? `/recruiter/applications/${id}`);
-  if (!["new", "reviewed", "interview", "offer", "hired", "rejected", "redirected"].includes(stage))
-    go(back, "error", "Invalid stage.");
-  const { error } = await supabase.from("applications").update({ stage }).eq("id", id);
+  if (!STAGE_VALUES.includes(stage)) go(back, "error", "Invalid stage.");
+  const reason = String(formData.get("closed_reason") ?? "");
+  const closed_reason = isClosedStage(stage) && CLOSED_REASONS.some(([r]) => r === reason) ? reason : null;
+  const { error } = await supabase.from("applications").update({ stage, closed_reason }).eq("id", id);
   if (error) go(back, "error", error.message);
+  scheduleApplicationEmails(id);
   go(back.startsWith("/recruiter/") ? back : `/recruiter/applications/${id}`, "ok", "Stage updated.");
 }
 

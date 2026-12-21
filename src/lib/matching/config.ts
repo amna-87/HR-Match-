@@ -67,3 +67,11 @@ export const NETWORK_CONFIG = {
   /** ... and more than this share declined or reported. */
   pauseDeclineRatio: 0.8,
 } as const;
+
+/** Recruiter responsiveness badge (feature pack §1, D-048). */
+export const RESPONSE_BADGE_CONFIG = {
+  /** shown only with at least this many applications counted */
+  minApplications: 10,
+  /** and at least this share moved past "received" within 14 days */
+  minShare: 0.7,
+} as const;

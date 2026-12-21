@@ -693,3 +693,20 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
   list (except essential emails), adds RFC 8058 one-click unsubscribe headers, and writes `email_log` (template,
   recipient hash, outcome — never the body). A signed "stop these emails" link adds the address hash to the global
   suppression list.
+
+## D-048 Application status tracking (feature pack §5) (2026-12-16)
+
+- **One status list for candidates:** recruiters keep their finer stages (new, viewed, reviewed, shortlisted, interview,
+  offer, hired, rejected, withdrawn). Candidates see Received → Viewed → Shortlisted → Interview → Offer → Hired, or
+  Closed with a neutral reason (position filled / not a fit / no response). Mapping lives in
+  `src/lib/applications/status.ts`. Recruiter private notes and growth areas never reach the candidate timeline
+  (`my_application_timeline()` returns stage and time only).
+- **Viewed is automatic** when a recruiter opens the application, and it is not emailed (too noisy). Emails go out for
+  received, shortlisted, interview, offer, hired and closed, only to the claimed account email (rule 2), through the
+  `application_updates` outbox: sent right away in the background, with the daily cron as catch-up.
+- **No update for 21 days:** the candidate can privately mark it closed (separate `application_candidate_marks` table,
+  never visible to the recruiter) or find similar jobs. Candidates can also track applications they made elsewhere
+  (`external_applications`, candidate-only RLS).
+- **Recruiter nudges:** one reminder per application, at most, grouped into one email per poster.
+- **"Responds to most applicants" badge:** a company needs at least 10 applications and 70% moved past Received
+  within 14 days (`RESPONSE_BADGE_CONFIG`).
