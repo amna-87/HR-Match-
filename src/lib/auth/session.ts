@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { homeFor, roleAllowed, type AppRole } from "./routes";
+import { homeFor, roleAllowed, START_HIRING_PATH, type AppRole } from "./routes";
 
 export interface SessionProfile {
   id: string;
@@ -10,6 +10,7 @@ export interface SessionProfile {
   role: AppRole;
   status: "active" | "suspended";
   onboarded: boolean;
+  hiring_enabled_at?: string | null;
 }
 
 export interface SessionUser {
@@ -39,7 +40,7 @@ export const getSession = cache(async () => {
   if (!user) return { supabase, user: null, profile: null } as const;
   const { data: profile } = await supabase
     .from("users")
-    .select("id, email, role, status, onboarded")
+    .select("id, email, role, status, onboarded, hiring_enabled_at")
     .eq("id", user.id)
     .single();
   return { supabase, user, profile: (profile as SessionProfile | null) ?? null } as const;
@@ -51,7 +52,10 @@ export async function requireRole(role: AppRole) {
   if (!s.supabase || !s.user || !s.profile) redirect("/login");
   if (s.profile.status !== "active") redirect("/login?error=account_unavailable");
   if (!s.profile.onboarded) redirect("/onboarding");
-  if (!roleAllowed(role, s.profile.role)) redirect(homeFor(s.profile.role));
+  if (!roleAllowed(role, s.profile.role, !!s.profile.hiring_enabled_at)) {
+    if (role === "recruiter" && s.profile.role === "candidate") redirect(START_HIRING_PATH);
+    redirect(homeFor(s.profile.role));
+  }
   return { supabase: s.supabase, user: s.user, profile: s.profile };
 }
 

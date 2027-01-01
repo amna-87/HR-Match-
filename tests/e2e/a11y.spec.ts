@@ -57,6 +57,7 @@ test("candidate pages", async ({ page }) => {
     "/candidate/profile",
     "/candidate/settings",
     "/candidate/privacy",
+    "/account/hiring",
     "/candidate/resume-health",
     "/career-advice",
   ])

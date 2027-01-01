@@ -83,8 +83,9 @@ test("recruiter posts a job, candidate approves, recruiter sees the applicant", 
 test("each role lands on its own dashboard and can't open the others", async ({ page }) => {
   await login(page, "maya@example.test");
   await expect(page).toHaveURL(/\/candidate$/);
+  // the recruiter area offers to turn on hiring for this account instead (D-056)
   await page.goto("/recruiter");
-  await expect(page).toHaveURL(/\/candidate$/);
+  await expect(page).toHaveURL(/\/account\/hiring$/);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/candidate$/);
 });

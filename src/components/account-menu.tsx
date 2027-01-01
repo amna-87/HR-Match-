@@ -5,7 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type AccountLink = { href: string; label: string; icon: React.ReactNode };
+export type AccountLink = {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+  /** Load the page in full (no client-side navigation), so the site header re-renders. */
+  fullLoad?: boolean;
+};
 
 /**
  * Profile button with a dropdown (like most websites): avatar + name, links to
@@ -96,21 +102,33 @@ export function AccountMenu({
             </div>
           </div>
           <div className="p-1.5">
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                role="menuitem"
-                aria-current={pathname === l.href ? "page" : undefined}
-                className={cn(
+            {links.map((l) => {
+              const props = {
+                href: l.href,
+                role: "menuitem",
+                "aria-current": pathname === l.href ? ("page" as const) : undefined,
+                className: cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                   pathname === l.href ? "bg-primary-soft text-primary-soft-foreground" : "hover:bg-muted",
-                )}
-              >
-                <span className="text-muted-foreground [&>svg]:h-4 [&>svg]:w-4">{l.icon}</span>
-                {l.label}
-              </Link>
-            ))}
+                ),
+              };
+              const body = (
+                <>
+                  <span className="text-muted-foreground [&>svg]:h-4 [&>svg]:w-4">{l.icon}</span>
+                  {l.label}
+                </>
+              );
+              return l.fullLoad ? (
+                // switching sides changes the header's menus, which live in the layout: load in full
+                <a key={l.href} {...props}>
+                  {body}
+                </a>
+              ) : (
+                <Link key={l.href} {...props}>
+                  {body}
+                </Link>
+              );
+            })}
           </div>
           <form action="/auth/signout" method="post" className="border-border border-t p-1.5">
             <button

@@ -831,5 +831,26 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
   wording appears even where there is no listing yet. `/api/search-suggest` reads published public jobs as an
   anonymous visitor (RLS applies, no session cookie, cached for 5 minutes) and cleans the query of filter
   characters. It is an accessible combobox (arrow keys, Enter, Escape) and works as a plain input without JavaScript.
-- **Not changed yet:** one account holding both roles. The spec (M2) gives each account one role; this needs the
-  owner's decision before it is built.
+- **One account for both roles:** see D-056.
+
+## D-056 A job-seeker account can also hire (owner's decision, 2027-01-01)
+
+Tester feedback: a job seeker who wanted to post a job had to delete their account and sign up again as a recruiter.
+The owner chose "add hiring to an existing account" over a second account.
+
+- **Model.** The account keeps its original role (`candidate`). `users.hiring_enabled_at` records that the person
+  turned hiring on at `/account/hiring` (checkbox confirming real openings and the recruiter Terms). Only
+  `enable_hiring()` sets it; users still can't edit protected fields, and it is audited (`user.hiring_enabled`).
+  Recruiter accounts that want to look for work are not covered yet.
+- **Access.** Every check that required `role = 'recruiter'` now asks `can_hire()`: creating a company or
+  workspace, accepting an invitation, being added as a seat, and uploading to the talent pool. The app's route rule
+  lets a job seeker with hiring on into `/recruiter`; without it, `/recruiter` opens the "Start hiring" page instead
+  of bouncing back.
+- **Switching.** The account menu shows "Start hiring", then "Switch to hiring" / "Switch to job search". The
+  middleware remembers the side in a `vouch_mode` cookie so the header shows that side's menus, and login returns to
+  the side used last. The switch links load the page in full because the header lives in the layout.
+- **The two sides never meet (enforced in the database):** nobody is matched to a job at a company they hire for
+  (`candidate_passes_hard_filters`); no application can be created to such a job (trigger on `applications`);
+  nobody can join a company's hiring team while they have an application there (`assert_no_candidacy_with`); and a
+  restrictive policy means nobody can read interview feedback written about themselves, even as a member (rule 3).
+- **Terms** section 2 now says a job seeker can turn on hiring and the recruiter rules then apply.
