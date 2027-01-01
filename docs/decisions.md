@@ -818,3 +818,39 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
 - **Privacy and Terms** pages now describe shared jobs and reports, resume reports and consultations, usage counts and
   feedback. Terms §7 says candidates never pay to be matched, apply or be seen; consultation is optional and paid.
   Both changes need the owner's legal review before launch.
+
+## D-055 Tester feedback: resume upload errors and search suggestions (2027-01-01)
+
+- **Resume upload.** Candidate uploads go through the app server, and Vercel refuses request bodies over 4.5 MB
+  before they reach the app. That path is now capped at 4 MB (`MAX_SERVER_RESUME_BYTES`), checked in the browser
+  before sending, and the page says "up to 4 MB". The recruiter pool uploader sends files straight to storage and
+  keeps 5 MB. When storage refuses a file, the server logs the status and message (no file name or contents) and
+  the person sees a plain reason plus a short code, e.g. "(code 403-RLS)", to pass on via the Feedback button.
+- **Search suggestions.** Both job search boxes suggest titles as you type: live job titles first, with the number of
+  open roles, then common job titles across fields (`COMMON_ROLES` in `src/lib/search/suggest.ts`), so familiar
+  wording appears even where there is no listing yet. `/api/search-suggest` reads published public jobs as an
+  anonymous visitor (RLS applies, no session cookie, cached for 5 minutes) and cleans the query of filter
+  characters. It is an accessible combobox (arrow keys, Enter, Escape) and works as a plain input without JavaScript.
+- **One account for both roles:** see D-056.
+
+## D-056 A job-seeker account can also hire (owner's decision, 2027-01-01)
+
+Tester feedback: a job seeker who wanted to post a job had to delete their account and sign up again as a recruiter.
+The owner chose "add hiring to an existing account" over a second account.
+
+- **Model.** The account keeps its original role (`candidate`). `users.hiring_enabled_at` records that the person
+  turned hiring on at `/account/hiring` (checkbox confirming real openings and the recruiter Terms). Only
+  `enable_hiring()` sets it; users still can't edit protected fields, and it is audited (`user.hiring_enabled`).
+  Recruiter accounts that want to look for work are not covered yet.
+- **Access.** Every check that required `role = 'recruiter'` now asks `can_hire()`: creating a company or
+  workspace, accepting an invitation, being added as a seat, and uploading to the talent pool. The app's route rule
+  lets a job seeker with hiring on into `/recruiter`; without it, `/recruiter` opens the "Start hiring" page instead
+  of bouncing back.
+- **Switching.** The account menu shows "Start hiring", then "Switch to hiring" / "Switch to job search". The
+  middleware remembers the side in a `vouch_mode` cookie so the header shows that side's menus, and login returns to
+  the side used last. The switch links load the page in full because the header lives in the layout.
+- **The two sides never meet (enforced in the database):** nobody is matched to a job at a company they hire for
+  (`candidate_passes_hard_filters`); no application can be created to such a job (trigger on `applications`);
+  nobody can join a company's hiring team while they have an application there (`assert_no_candidacy_with`); and a
+  restrictive policy means nobody can read interview feedback written about themselves, even as a member (rule 3).
+- **Terms** section 2 now says a job seeker can turn on hiring and the recruiter rules then apply.

@@ -55,7 +55,7 @@ describe("company invitations", () => {
 
   it("only the invited recruiter can accept", async () => {
     await expect(db.as(IDS.gary)("select accept_invitation($1)", [inviteId])).rejects.toThrow(/not found/);
-    await expect(db.as(IDS.maya)("select accept_invitation($1)", [inviteId])).rejects.toThrow(/only recruiter/);
+    await expect(db.as(IDS.maya)("select accept_invitation($1)", [inviteId])).rejects.toThrow(/turn on hiring/);
     const r = await db.as(NEW_RECRUITER)("select accept_invitation($1) c", [inviteId]);
     expect(r.rows[0].c).toBe(IDS.acme);
     const m = await db.root("select role from company_members where user_id = $1 and company_id = $2", [

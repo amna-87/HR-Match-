@@ -1,4 +1,5 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { track } from "@/lib/analytics";
 import { scheduleWelcomeEmails } from "@/lib/server/background";
@@ -7,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getPool } from "@/lib/db";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { requestMeta } from "@/lib/server/context";
-import { homeFor, type AppRole } from "@/lib/auth/routes";
+import { homeFor, homeForProfile, MODE_COOKIE, type AppRole } from "@/lib/auth/routes";
 import { sanitizeLine } from "@/lib/security/sanitize";
 
 const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -61,7 +62,7 @@ export async function logIn(formData: FormData) {
   if (error || !data.user) fail("/login", "Invalid email or password, or email not verified yet.");
   const { data: profile } = await supabase
     .from("users")
-    .select("role, onboarded, status")
+    .select("role, onboarded, status, hiring_enabled_at")
     .eq("id", data.user!.id)
     .single();
   if (profile?.status !== "active") {
@@ -70,7 +71,8 @@ export async function logIn(formData: FormData) {
   }
   if (!profile?.onboarded) redirect("/onboarding");
   scheduleWelcomeEmails(); // first login after verifying (§9); no-op once welcomed
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : homeFor(profile!.role as AppRole));
+  const mode = (await cookies()).get(MODE_COOKIE)?.value;
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : homeForProfile(profile!, mode));
 }
 
 export async function logInWithGoogle() {

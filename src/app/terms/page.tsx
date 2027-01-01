@@ -28,6 +28,11 @@ export default function TermsPage() {
           You must provide accurate information and keep your password secure. Recruiters may only post jobs for
           companies they represent.
         </p>
+        <p>
+          A job seeker can also turn on hiring for the same account. The recruiter rules in these Terms then apply to
+          everything done while hiring. {appName} never matches an account to jobs at a company it hires for, and never
+          shows that company the account&apos;s job-seeker profile.
+        </p>
         <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">3. Sourced listings</h2>
         <p>
           Some listings are sourced from external sites and are clearly labeled. For those, you apply via the original

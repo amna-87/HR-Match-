@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { requiredRoleFor, homeFor, roleAllowed, type AppRole } from "@/lib/auth/routes";
+import { type AccountMode, type AppRole, MODE_COOKIE, START_HIRING_PATH, homeFor, isDualAccount, requiredRoleFor, roleAllowed } from "@/lib/auth/routes";
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -33,7 +33,11 @@ export async function updateSession(request: NextRequest) {
     login.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(login);
   }
-  const { data: profile } = await supabase.from("users").select("role, status, onboarded").eq("id", user.id).single();
+  const { data: profile } = await supabase
+    .from("users")
+    .select("role, status, onboarded, hiring_enabled_at")
+    .eq("id", user.id)
+    .single();
   if (!profile || profile.status !== "active") {
     return NextResponse.redirect(new URL("/login?error=account_unavailable", request.url));
   }
@@ -43,8 +47,30 @@ export async function updateSession(request: NextRequest) {
   if (required === "onboarding") {
     return profile.onboarded ? NextResponse.redirect(new URL(homeFor(profile.role as AppRole), request.url)) : response;
   }
-  if (required !== "any" && !roleAllowed(required, profile.role as AppRole)) {
+  const hiring = !!profile.hiring_enabled_at;
+  if (required !== "any" && !roleAllowed(required, profile.role as AppRole, hiring)) {
+    // a job seeker opening the recruiter area is offered hiring on this account (D-056)
+    if (required === "recruiter" && profile.role === "candidate")
+      return NextResponse.redirect(new URL(START_HIRING_PATH, request.url));
     return NextResponse.redirect(new URL(homeFor(profile.role as AppRole), request.url));
+  }
+  // remember which side a dual account is using, so the header shows the right menus
+  if (isDualAccount(profile) && (required === "recruiter" || required === "candidate")) {
+    const mode: AccountMode = required === "recruiter" ? "hiring" : "seeking";
+    if (request.cookies.get(MODE_COOKIE)?.value !== mode) {
+      // pass it to this request's render too (the header reads it), keeping any refreshed auth cookies
+      request.cookies.set(MODE_COOKIE, mode);
+      const carried = response.cookies.getAll();
+      response = NextResponse.next({ request });
+      for (const c of carried) response.cookies.set(c);
+      response.cookies.set(MODE_COOKIE, mode, {
+        path: "/",
+        sameSite: "lax",
+        httpOnly: true,
+        secure: true,
+        maxAge: 60 * 60 * 24 * 365,
+      });
+    }
   }
   return response;
 }

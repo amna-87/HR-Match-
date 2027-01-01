@@ -35,3 +35,14 @@ test("non-admins cannot open the insights page", async ({ page }) => {
   await page.goto("/admin/insights");
   await expect(page).not.toHaveURL(/\/admin\/insights/);
 });
+
+test("the search box suggests job titles; picking one searches for it", async ({ page }) => {
+  await page.goto("/jobs");
+  const box = page.getByRole("combobox", { name: "Search" });
+  await box.pressSequentially("graph", { delay: 40 });
+  const option = page.getByRole("option", { name: "Graphic Designer" });
+  await expect(option).toBeVisible();
+  await option.click();
+  await expect(page).toHaveURL(/q=Graphic\+Designer/);
+  await expect(page.getByRole("combobox", { name: "Search" })).toHaveValue("Graphic Designer");
+});

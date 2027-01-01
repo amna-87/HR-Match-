@@ -73,7 +73,8 @@ const SCHEMA_CHECK = `
     ('000016_public_pages', to_regclass('public.saved_jobs') is not null),
     ('000017_export_v1_launch', exists (select 1 from pg_proc where proname = 'export_my_data_base')),
     ('000018_admin_recruiting', exists (select 1 from pg_proc where proname = 'create_workspace'
-       and pg_get_functiondef(oid) like '%''recruiter'', ''admin''%')),
+       and (pg_get_functiondef(oid) like '%''recruiter'', ''admin''%'
+            or pg_get_functiondef(oid) like '%can_hire%'))), -- 000036 replaced the role check
     ('000019_job_images', exists (select 1 from storage.buckets where id = 'job-images')),
     ('000020_more_feeds_inbox', to_regclass('public.job_inboxes') is not null),
     ('000021_feed_public', exists (select 1 from information_schema.columns
@@ -94,7 +95,8 @@ const SCHEMA_CHECK = `
     ('000032_job_submissions', to_regclass('public.job_submissions') is not null),
     ('000033_resume_reports', to_regclass('public.resume_reports') is not null),
     ('000034_consultations', to_regclass('public.consultation_requests') is not null),
-    ('000035_site_feedback', to_regclass('public.site_feedback') is not null)
+    ('000035_site_feedback', to_regclass('public.site_feedback') is not null),
+    ('000036_hiring_on_candidate_accounts', exists (select 1 from pg_proc where proname = 'enable_hiring'))
   ) as t(name, present)`;
 
 /** A short, non-secret category for setup troubleshooting (never the URL or password). */

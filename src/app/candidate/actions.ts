@@ -9,7 +9,7 @@ import { checkRateLimit } from "@/lib/security/rate-limit";
 import { requestMeta } from "@/lib/server/context";
 import { track } from "@/lib/analytics";
 import { scheduleApplicationEmails, scheduleCandidateMatching } from "@/lib/server/background";
-import { extractResumeText, validateResumeFile } from "@/lib/parsing/extract-text";
+import { extractResumeText, MAX_SERVER_RESUME_BYTES, validateResumeFile } from "@/lib/parsing/extract-text";
 import { computeExperienceYears, parseResumeText } from "@/lib/parsing/resume";
 import { AiUnavailableError } from "@/lib/parsing/claude";
 import { ProfileSchema } from "@/lib/profile-schema";
@@ -34,13 +34,19 @@ export async function uploadResume(formData: FormData) {
   const file = formData.get("resume");
   if (!(file instanceof File)) go("/candidate/profile", "error", "Choose a file to upload.");
   const bytes = new Uint8Array(await (file as File).arrayBuffer());
-  const v = validateResumeFile((file as File).name, bytes);
+  const v = validateResumeFile((file as File).name, bytes, MAX_SERVER_RESUME_BYTES);
   if (!v.ok) go("/candidate/profile", "error", v.error);
   if (!v.ok) return;
 
   const path = `${user.id}/${randomUUID()}.${v.ext}`;
   const up = await supabase.storage.from("resumes").upload(path, bytes, { contentType: v.mime, upsert: false });
-  if (up.error) go("/candidate/profile", "error", "Upload failed. Please try again.");
+  if (up.error) {
+    // Log the storage reason (no file name or contents) so a failure in production can be traced,
+    // and show the person a short code they can pass on to support.
+    const status = "statusCode" in up.error ? String((up.error as { statusCode?: unknown }).statusCode) : "";
+    console.error("[resume-upload] storage error", { status, message: up.error.message });
+    go("/candidate/profile", "error", uploadErrorMessage(status, up.error.message));
+  }
 
   await supabase.from("resumes").update({ is_current: false }).eq("candidate_id", candidate.id);
   const { data: resume, error } = await supabase
@@ -81,6 +87,19 @@ export async function uploadResume(formData: FormData) {
       .eq("id", resume!.id);
     go("/candidate/profile", "error", `${msg} Your file is saved — please fill in your profile below.`);
   }
+}
+
+/** A plain-language message for a storage failure, with a short code for support. */
+function uploadErrorMessage(status: string, message: string): string {
+  const m = message.toLowerCase();
+  const code = `(code ${status || "?"}${m.includes("row-level security") ? "-RLS" : ""})`;
+  if (m.includes("too large") || m.includes("exceeded") || status === "413")
+    return `The file is too large. Please upload a PDF or DOCX under 4 MB. ${code}`;
+  if (m.includes("mime") || m.includes("type") || status === "415")
+    return `This file type isn't accepted. Please upload a PDF or DOCX. ${code}`;
+  if (m.includes("jwt") || m.includes("expired") || m.includes("unauthorized") || status === "401")
+    return `Your sign-in has expired. Please log in again and retry. ${code}`;
+  return `We couldn't save your resume. Please try again in a minute; if it keeps happening, use the Feedback button and mention ${code}.`;
 }
 
 // ---------------------------------------------------------------------------
