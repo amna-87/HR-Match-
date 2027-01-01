@@ -12,9 +12,17 @@ export function FileInput({
   className,
   onChange,
   multiple,
+  maxBytes,
   ...props
-}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> & { id: string; label?: string; hint?: string }) {
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> & {
+  id: string;
+  label?: string;
+  hint?: string;
+  /** Block files over this size before the form is sent, with a clear message. */
+  maxBytes?: number;
+}) {
   const [names, setNames] = React.useState<string[]>([]);
+  const [sizeError, setSizeError] = React.useState("");
   return (
     <div className={cn("w-full min-w-0", className)}>
       <input
@@ -22,9 +30,18 @@ export function FileInput({
         type="file"
         multiple={multiple}
         className="peer sr-only"
-        aria-describedby={hint ? `${id}-hint` : undefined}
+        aria-describedby={[hint && `${id}-hint`, sizeError && `${id}-error`].filter(Boolean).join(" ") || undefined}
         onChange={(e) => {
-          setNames(Array.from(e.target.files ?? []).map((f) => f.name));
+          const files = Array.from(e.target.files ?? []);
+          setNames(files.map((f) => f.name));
+          if (maxBytes) {
+            const big = files.find((f) => f.size > maxBytes);
+            const msg = big
+              ? `This file is larger than ${Math.round(maxBytes / 1024 / 1024)} MB. Please choose a smaller one.`
+              : "";
+            e.target.setCustomValidity(msg);
+            setSizeError(msg);
+          }
           onChange?.(e);
         }}
         {...props}
@@ -50,6 +67,11 @@ export function FileInput({
         </span>
         <span className="text-primary shrink-0 text-xs font-semibold">Browse</span>
       </label>
+      {sizeError && (
+        <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs text-red-700 dark:text-red-300">
+          {sizeError}
+        </p>
+      )}
       {hint && (
         <p id={`${id}-hint`} className="text-muted-foreground mt-1.5 text-xs">
           {hint}

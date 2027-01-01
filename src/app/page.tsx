@@ -1,3 +1,4 @@
+import { SearchSuggest } from "@/components/search-suggest";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
@@ -161,6 +162,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               says yes.
             </p>
             <form
+              data-suggest-anchor
               action="/jobs"
               method="get"
               role="search"
@@ -170,11 +172,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               <label htmlFor="hero-q" className="sr-only">
                 Search jobs
               </label>
-              <input
+              <SearchSuggest
                 id="hero-q"
-                name="q"
                 placeholder="Job title, skill or city"
-                className="placeholder:text-muted-foreground h-11 min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none"
+                className="placeholder:text-muted-foreground h-11 w-full min-w-0 bg-transparent text-base outline-none focus-visible:outline-none!"
               />
               <button className={buttonClasses("default", "default", "rounded-xl px-5")}>Search</button>
             </form>

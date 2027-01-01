@@ -62,7 +62,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         <CardHeader>
           <CardTitle>Resume</CardTitle>
           <CardDescription>
-            PDF or DOCX, up to 5 MB. Stored privately — employers only get access after you approve a match.
+            PDF or DOCX, up to 4 MB. Stored privately — employers only get access after you approve a match.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -72,6 +72,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
               name="resume"
               aria-label="Resume file"
               label="Choose your resume"
+              maxBytes={4 * 1024 * 1024}
               required
               accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               className="sm:flex-1"

@@ -1,3 +1,4 @@
+import { SearchSuggest } from "@/components/search-suggest";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { trackPage } from "@/lib/analytics";
 import { LogoBackdrop } from "@/components/logo";
@@ -169,17 +170,19 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         <form method="get" role="search" className="space-y-3">
           {mode && <input type="hidden" name="mode" value={mode} />}
           <div className="grid max-w-3xl gap-2 sm:flex">
-            <div className="border-border bg-background flex min-w-0 items-center gap-2 rounded-xl border px-3 shadow-sm focus-within:border-violet-400 focus-within:ring-4 focus-within:ring-violet-500/15 sm:flex-[2]">
+            <div
+              data-suggest-anchor
+              className="border-border bg-background flex min-w-0 items-center gap-2 rounded-xl border px-3 shadow-sm focus-within:border-violet-400 focus-within:ring-4 focus-within:ring-violet-500/15 sm:flex-[2]"
+            >
               <Search className="text-muted-foreground h-5 w-5 shrink-0" aria-hidden />
               <label htmlFor="q" className="sr-only">
                 Search
               </label>
-              <input
+              <SearchSuggest
                 id="q"
-                name="q"
                 defaultValue={q}
                 placeholder="Title, skill or company"
-                className="placeholder:text-muted-foreground h-12 min-w-0 flex-1 bg-transparent outline-none focus-visible:outline-none"
+                className="placeholder:text-muted-foreground h-12 w-full min-w-0 bg-transparent outline-none focus-visible:outline-none!"
               />
             </div>
             <label htmlFor="location" className="sr-only">

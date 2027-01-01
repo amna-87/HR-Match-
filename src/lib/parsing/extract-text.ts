@@ -1,6 +1,11 @@
 // File validation + text extraction for resumes. We only READ text from the
 // document; nothing in it is executed (no macros, scripts or embedded objects).
 export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+/**
+ * Resumes sent through the app server (candidate upload) are capped lower: Vercel refuses request
+ * bodies over 4.5 MB before they reach the app, which showed up as a bare failure in production.
+ */
+export const MAX_SERVER_RESUME_BYTES = 4 * 1024 * 1024;
 export const PDF_MIME = "application/pdf";
 export const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -9,9 +14,10 @@ export type ResumeKind = "pdf" | "docx";
 export type ValidationResult = { ok: true; kind: ResumeKind; mime: string; ext: string } | { ok: false; error: string };
 
 /** Validate by size, extension AND magic bytes (never trust the client's MIME type). */
-export function validateResumeFile(name: string, bytes: Uint8Array): ValidationResult {
+export function validateResumeFile(name: string, bytes: Uint8Array, maxBytes = MAX_RESUME_BYTES): ValidationResult {
   if (bytes.byteLength === 0) return { ok: false, error: "The file is empty." };
-  if (bytes.byteLength > MAX_RESUME_BYTES) return { ok: false, error: "The file is larger than 5 MB." };
+  if (bytes.byteLength > maxBytes)
+    return { ok: false, error: `The file is larger than ${Math.round(maxBytes / 1024 / 1024)} MB.` };
   const lower = name.toLowerCase();
   const isPdfMagic = bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46; // %PDF
   const isZipMagic = bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04; // PK..

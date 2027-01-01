@@ -818,3 +818,18 @@ unsubscribe; admin dashboard RPC; Claude-based parsing (needs ANTHROPIC_API_KEY 
 - **Privacy and Terms** pages now describe shared jobs and reports, resume reports and consultations, usage counts and
   feedback. Terms §7 says candidates never pay to be matched, apply or be seen; consultation is optional and paid.
   Both changes need the owner's legal review before launch.
+
+## D-055 Tester feedback: resume upload errors and search suggestions (2027-01-01)
+
+- **Resume upload.** Candidate uploads go through the app server, and Vercel refuses request bodies over 4.5 MB
+  before they reach the app. That path is now capped at 4 MB (`MAX_SERVER_RESUME_BYTES`), checked in the browser
+  before sending, and the page says "up to 4 MB". The recruiter pool uploader sends files straight to storage and
+  keeps 5 MB. When storage refuses a file, the server logs the status and message (no file name or contents) and
+  the person sees a plain reason plus a short code, e.g. "(code 403-RLS)", to pass on via the Feedback button.
+- **Search suggestions.** Both job search boxes suggest titles as you type: live job titles first, with the number of
+  open roles, then common job titles across fields (`COMMON_ROLES` in `src/lib/search/suggest.ts`), so familiar
+  wording appears even where there is no listing yet. `/api/search-suggest` reads published public jobs as an
+  anonymous visitor (RLS applies, no session cookie, cached for 5 minutes) and cleans the query of filter
+  characters. It is an accessible combobox (arrow keys, Enter, Escape) and works as a plain input without JavaScript.
+- **Not changed yet:** one account holding both roles. The spec (M2) gives each account one role; this needs the
+  owner's decision before it is built.
